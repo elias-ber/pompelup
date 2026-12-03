@@ -1,0 +1,33 @@
+# Gradle
+.gradle/
+**/build/
+.kotlin/
+
+# Android Studio
+.idea/
+*.iml
+
+# Configuration locale
+local.properties
+
+# Fichiers compilés
+*.apk
+*.aab
+*.dex
+*.class
+
+# Fichiers de signature
+*.jks
+*.keystore
+keystore.properties
+
+# Fichiers sensibles
+.env
+secrets.properties
+
+# Logs
+*.log
+
+# Fichiers système
+.DS_Store
+Thumbs.db

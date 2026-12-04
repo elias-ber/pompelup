@@ -6,7 +6,9 @@ plugins {
 android {
     namespace = "com.example.pompelup"
     compileSdk {
-        version = release(37)
+        version = release(37) {
+            minorApiLevel = 2
+        }
     }
 
     defaultConfig {
@@ -52,4 +54,9 @@ dependencies {
     androidTestImplementation(libs.androidx.junit)
     debugImplementation(libs.androidx.compose.ui.test.manifest)
     debugImplementation(libs.androidx.compose.ui.tooling)
+    implementation(libs.maplibre.compose)
+    runtimeOnly(libs.maplibre.runtime)
+    implementation(libs.google.location)
+    implementation(libs.retrofit)
+    implementation(libs.retrofit.gson)
 }

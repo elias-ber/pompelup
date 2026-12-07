@@ -1,3 +1,29 @@
 <resources>
-    <string name="app_name">pompelup</string>
+    <string name="app_name">Pompelup</string>
+    <string name="common_close">Fermer</string>
+    <string name="common_clear">×</string>
+    <string name="common_unavailable">—</string>
+    <string name="fuel_gazole">Gazole</string>
+    <string name="fuel_e10">SP95-E10</string>
+    <string name="fuel_sp95">SP95</string>
+    <string name="fuel_sp98">SP98</string>
+    <string name="fuel_e85">E85</string>
+    <string name="fuel_gplc">GPLc</string>
+    <string name="fuel_price_format">%1$.3f</string>
+    <string name="map_gps">GPS</string>
+    <string name="map_search_placeholder">Rechercher une adresse</string>
+    <string name="map_search_error">Recherche indisponible</string>
+    <string name="map_station_default_name">Station-service</string>
+    <string name="map_station_best_price">La moins chère en %1$s</string>
+    <string name="map_station_rank">%1$de moins chère en %2$s</string>
+    <string name="map_station_services">Services</string>
+    <string name="map_station_automate">Automate disponible 24h/24</string>
+    <string name="map_station_rupture">Rupture</string>
+    <string name="map_station_source">Prix en €/litre · Source : prix-carburants.gouv.fr</string>
+    <string name="map_station_favorite">Favoris</string>
+    <string name="map_route">Itinéraire</string>
+    <string name="map_route_loading">Calcul de l\'itinéraire...</string>
+    <string name="map_route_error">Itinéraire indisponible</string>
+    <string name="map_route_duration">%1$d min</string>
+    <string name="map_route_distance">%1$.1f km</string>
 </resources>

@@ -18,7 +18,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.pompelup.viewmodel.MapViewModel
 import org.maplibre.spatialk.geojson.Position
 import org.maplibre.compose.camera.CameraPosition
@@ -32,7 +31,7 @@ import kotlin.math.roundToInt
 
 @Composable
 fun MapScreen(
-    mapViewModel: MapViewModel = viewModel()
+    mapViewModel: MapViewModel
 ) {
 
     val context = LocalContext.current

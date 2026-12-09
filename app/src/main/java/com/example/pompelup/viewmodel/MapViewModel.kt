@@ -3,6 +3,8 @@ package com.example.pompelup.viewmodel
 import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import androidx.lifecycle.viewmodel.initializer
+import androidx.lifecycle.viewmodel.viewModelFactory
 import com.example.pompelup.data.RouteApi
 import com.example.pompelup.data.StationRepository
 import com.example.pompelup.model.Fuel
@@ -30,7 +32,18 @@ data class MapUiState(
     val cameraRequest: Int = 0
 )
 
-class MapViewModel : ViewModel() {
+class MapViewModel(
+    private val stationRepository: StationRepository
+) : ViewModel() {
+
+    companion object {
+
+        fun factory(stationRepository: StationRepository) = viewModelFactory {
+            initializer {
+                MapViewModel(stationRepository)
+            }
+        }
+    }
 
     private val _uiState = MutableStateFlow(MapUiState())
     val uiState = _uiState.asStateFlow()
@@ -74,7 +87,7 @@ class MapViewModel : ViewModel() {
 
             try {
 
-                val stations = StationRepository.getNearbyStations(
+                val stations = stationRepository.getNearbyStations(
                     position = position,
                     radiusKm = 5
                 )

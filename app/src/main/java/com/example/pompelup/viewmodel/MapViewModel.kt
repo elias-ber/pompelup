@@ -1,5 +1,6 @@
 package com.example.pompelup.viewmodel
 
+import android.location.Location
 import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -24,6 +25,8 @@ data class MapUiState(
     val selectedFuel: Fuel = Fuel.GAZOLE,
     val selectedStation: Station? = null,
     val rankedStations: List<Station> = emptyList(),
+    val nearestStations: List<Station> = emptyList(),
+    val distances: Map<Long, Double> = emptyMap(),
     val cheapestIds: Set<Long> = emptySet(),
     val destination: Station? = null,
     val route: Route? = null,
@@ -78,7 +81,8 @@ class MapViewModel(
         stationsJob?.cancel()
 
         _uiState.value = _uiState.value.copy(
-            stations = emptyList()
+            stations = emptyList(),
+            distances = emptyMap()
         )
 
         updateRanking()
@@ -92,8 +96,13 @@ class MapViewModel(
                     radiusKm = 5
                 )
 
+                val distances = stations.associate { station ->
+                    station.id to calculateDistance(position, station)
+                }
+
                 _uiState.value = _uiState.value.copy(
-                    stations = stations
+                    stations = stations,
+                    distances = distances
                 )
 
                 updateRanking()
@@ -109,6 +118,26 @@ class MapViewModel(
         }
     }
 
+    private fun calculateDistance(
+        position: Position,
+        station: Station
+    ): Double {
+
+        val geom = station.geom ?: return Double.POSITIVE_INFINITY
+
+        val result = FloatArray(1)
+
+        Location.distanceBetween(
+            position.latitude,
+            position.longitude,
+            geom.lat,
+            geom.lon,
+            result
+        )
+
+        return result[0] / 1000.0
+    }
+
     fun selectFuel(fuel: Fuel) {
 
         _uiState.value = _uiState.value.copy(
@@ -122,14 +151,26 @@ class MapViewModel(
 
         val state = _uiState.value
 
-        val rankedStations = state.stations
-            .filter {
-                it.geom != null &&
-                        state.selectedFuel.getPrice(it) != null
+        val availableStations = state.stations.filter {
+            it.geom != null &&
+                    state.selectedFuel.getPrice(it) != null
+        }
+
+        val rankedStations = availableStations.sortedWith(
+            compareBy<Station> {
+                state.selectedFuel.getPrice(it)
+            }.thenBy {
+                state.distances[it.id] ?: Double.POSITIVE_INFINITY
             }
-            .sortedBy {
+        )
+
+        val nearestStations = availableStations.sortedWith(
+            compareBy<Station> {
+                state.distances[it.id] ?: Double.POSITIVE_INFINITY
+            }.thenBy {
                 state.selectedFuel.getPrice(it)
             }
+        )
 
         val cheapestIds = rankedStations
             .take((rankedStations.size + 2) / 3)
@@ -138,6 +179,7 @@ class MapViewModel(
 
         _uiState.value = state.copy(
             rankedStations = rankedStations,
+            nearestStations = nearestStations,
             cheapestIds = cheapestIds
         )
     }

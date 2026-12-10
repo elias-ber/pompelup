@@ -14,7 +14,6 @@ import retrofit2.http.PATCH
 import retrofit2.http.PUT
 import retrofit2.http.Path
 
-// Routes /stations de l'API PompelUp (likes et avis)
 interface StationBackendService {
 
     @PUT("stations/{id}/like")
@@ -55,14 +54,12 @@ class StationRepository(
     backendUrl: String = BACKEND_URL
 ) {
 
-    // Prix des carburants (data.economie.gouv.fr)
     private val api = Retrofit.Builder()
         .baseUrl("https://data.economie.gouv.fr/")
         .addConverterFactory(GsonConverterFactory.create())
         .build()
         .create(StationApi::class.java)
 
-    // Likes et avis (API PompelUp)
     private val backend = Retrofit.Builder()
         .baseUrl(backendUrl)
         .addConverterFactory(GsonConverterFactory.create())
@@ -84,27 +81,66 @@ class StationRepository(
         }
     }
 
-    suspend fun likeStation(stationId: Long) = authRepository.authorized {
-        backend.likeStation(it, stationId)
-    }
+    suspend fun getStationsByIds(
+        stationIds: Set<Long>
+    ): List<Station> {
 
-    suspend fun unlikeStation(stationId: Long) = authRepository.authorized {
-        backend.unlikeStation(it, stationId)
-    }
+        if (stationIds.isEmpty()) return emptyList()
 
-    // Crée l'avis ou remplace celui qui existe déjà
-    suspend fun putReview(stationId: Long, rating: Int, comment: String?): Review =
-        authRepository.authorized {
-            backend.putReview(it, stationId, ReviewRequest(rating, comment))
+        val stations = stationIds.chunked(50).flatMap { ids ->
+
+            val where = ids.joinToString(" OR ") {
+                "id = $it"
+            }
+
+            api.getStations(where).results
         }
 
-    // Modifie seulement les champs non nuls (404 si aucun avis)
-    suspend fun patchReview(stationId: Long, rating: Int? = null, comment: String? = null): Review =
+        val stationsById = stations.associateBy { it.id }
+
+        return stationIds.mapNotNull {
+            stationsById[it]
+        }
+    }
+
+    suspend fun likeStation(stationId: Long) =
         authRepository.authorized {
-            backend.patchReview(it, stationId, PatchReviewRequest(rating, comment))
+            backend.likeStation(it, stationId)
         }
 
-    suspend fun deleteReview(stationId: Long) = authRepository.authorized {
-        backend.deleteReview(it, stationId)
-    }
+    suspend fun unlikeStation(stationId: Long) =
+        authRepository.authorized {
+            backend.unlikeStation(it, stationId)
+        }
+
+    suspend fun putReview(
+        stationId: Long,
+        rating: Int,
+        comment: String?
+    ): Review =
+        authRepository.authorized {
+            backend.putReview(
+                it,
+                stationId,
+                ReviewRequest(rating, comment)
+            )
+        }
+
+    suspend fun patchReview(
+        stationId: Long,
+        rating: Int? = null,
+        comment: String? = null
+    ): Review =
+        authRepository.authorized {
+            backend.patchReview(
+                it,
+                stationId,
+                PatchReviewRequest(rating, comment)
+            )
+        }
+
+    suspend fun deleteReview(stationId: Long) =
+        authRepository.authorized {
+            backend.deleteReview(it, stationId)
+        }
 }

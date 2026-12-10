@@ -3,6 +3,7 @@
     <string name="common_close">Fermer</string>
     <string name="common_clear">×</string>
     <string name="common_unavailable">—</string>
+    <string name="common_retry">Réessayer</string>
     <string name="fuel_gazole">Gazole</string>
     <string name="fuel_e10">SP95-E10</string>
     <string name="fuel_sp95">SP95</string>
@@ -10,6 +11,7 @@
     <string name="fuel_e85">E85</string>
     <string name="fuel_gplc">GPLc</string>
     <string name="fuel_price_format">%1$.3f</string>
+    <string name="fuel_price_unit">€/L</string>
     <string name="map_gps">GPS</string>
     <string name="map_search_placeholder">Rechercher une adresse</string>
     <string name="map_search_error">Recherche indisponible</string>
@@ -26,4 +28,35 @@
     <string name="map_route_error">Itinéraire indisponible</string>
     <string name="map_route_duration">%1$d min</string>
     <string name="map_route_distance">%1$.1f km</string>
+    <string name="nav_ranking">Classement</string>
+    <string name="nav_map">Carte</string>
+    <string name="nav_profile">Profil</string>
+    <string name="ranking_tab">Classement</string>
+    <string name="ranking_title_cheapest">%1$s le moins cher</string>
+    <string name="ranking_title_nearest">%1$s à proximité</string>
+    <string name="ranking_sort_price">Moins chères</string>
+    <string name="ranking_sort_distance">Plus proches</string>
+    <string name="ranking_empty">Aucune station disponible</string>
+    <string name="ranking_distance">%1$.1f km</string>
+    <string name="ranking_position">%1$d</string>
+    <plurals name="ranking_station_count">
+        <item quantity="one">%d station dans un rayon de 5 km</item>
+        <item quantity="other">%d stations dans un rayon de 5 km</item>
+    </plurals>
+    <string name="favorites_tab">Favoris</string>
+    <string name="favorites_placeholder">Mes stations favorites</string>
+    <string name="favorites_login_required">Connectez-vous pour utiliser les favoris</string>
+    <string name="favorites_empty">Vous n\'avez aucune station favorite</string>
+    <string name="favorites_loading">Chargement des favoris...</string>
+    <string name="favorites_error">Impossible de récupérer les favoris</string>
+    <string name="favorites_stations_unavailable">Stations favorites indisponibles</string>
+    <string name="favorites_heart_empty">♡</string>
+    <string name="favorites_heart_filled">♥</string>
+    <string name="favorites_added">Favori</string>
+    <plurals name="favorites_count">
+        <item quantity="one">%d station suivie</item>
+        <item quantity="other">%d stations suivies</item>
+    </plurals>
+    <string name="profile_title">Mon profil</string>
+
 </resources>

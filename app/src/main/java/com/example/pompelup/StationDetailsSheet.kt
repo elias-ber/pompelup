@@ -6,6 +6,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -13,8 +14,11 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.pompelup.model.Fuel
 import com.example.pompelup.model.Station
+import com.example.pompelup.viewmodel.BackendViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -23,8 +27,14 @@ fun StationDetailsSheet(
     selectedFuel: Fuel,
     rank: Int?,
     onDismiss: () -> Unit,
-    onRouteClick: () -> Unit
+    onRouteClick: () -> Unit,
+    backendViewModel: BackendViewModel = viewModel()
 ) {
+
+    val backendState by backendViewModel.uiState
+        .collectAsStateWithLifecycle()
+
+    val liked = station.id in backendState.likedStationIds
 
     val fuelLabel = stringResource(selectedFuel.labelRes)
 
@@ -100,8 +110,7 @@ fun StationDetailsSheet(
 
                 Row(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement =
-                        Arrangement.spacedBy(8.dp)
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
 
                     fuels.forEach { fuel ->
@@ -127,19 +136,42 @@ fun StationDetailsSheet(
 
                 Button(
                     onClick = {
-                        // TODO : ajouter aux favoris de l'user
+                        backendViewModel.toggleLike(station.id)
                     },
+                    enabled = backendState.isLoggedIn &&
+                            !backendState.loading,
                     modifier = Modifier
                         .weight(1f)
                         .height(50.dp),
                     shape = RoundedCornerShape(16.dp),
                     colors = ButtonDefaults.buttonColors(
-                        containerColor = Color(0xFFF3F5F8),
+                        containerColor = if (liked)
+                            Color(0xFFFF5A1F)
+                        else
+                            Color(0xFFF3F5F8),
                         contentColor = Color(0xFF111418)
                     )
                 ) {
+
                     Text(
-                        stringResource(R.string.map_station_favorite)
+                        text = stringResource(
+                            if (liked)
+                                R.string.favorites_heart_filled
+                            else
+                                R.string.favorites_heart_empty
+                        ),
+                        fontSize = 20.sp
+                    )
+
+                    Spacer(Modifier.width(6.dp))
+
+                    Text(
+                        text = stringResource(
+                            if (liked)
+                                R.string.favorites_added
+                            else
+                                R.string.map_station_favorite
+                        )
                     )
                 }
 
@@ -154,10 +186,33 @@ fun StationDetailsSheet(
                         contentColor = Color.White
                     )
                 ) {
-                    Text(
-                        stringResource(R.string.map_route)
-                    )
+
+                    Text(stringResource(R.string.map_route))
                 }
+            }
+
+            if (!backendState.isLoggedIn) {
+
+                Spacer(Modifier.height(8.dp))
+
+                Text(
+                    text = stringResource(
+                        R.string.favorites_login_required
+                    ),
+                    color = Color(0xFF68707C),
+                    fontSize = 12.sp
+                )
+            }
+
+            if (backendState.error != null) {
+
+                Spacer(Modifier.height(8.dp))
+
+                Text(
+                    text = backendState.error.orEmpty(),
+                    color = MaterialTheme.colorScheme.error,
+                    fontSize = 12.sp
+                )
             }
 
             if (station.automate24h.equals(
@@ -169,9 +224,7 @@ fun StationDetailsSheet(
                 Spacer(Modifier.height(16.dp))
 
                 Text(
-                    text = stringResource(
-                        R.string.map_station_automate
-                    ),
+                    text = stringResource(R.string.map_station_automate),
                     color = Color(0xFF2457FF),
                     fontSize = 14.sp,
                     fontWeight = FontWeight.Medium
@@ -183,9 +236,7 @@ fun StationDetailsSheet(
                 Spacer(Modifier.height(20.dp))
 
                 Text(
-                    text = stringResource(
-                        R.string.map_station_services
-                    ),
+                    text = stringResource(R.string.map_station_services),
                     fontSize = 16.sp,
                     fontWeight = FontWeight.Bold
                 )

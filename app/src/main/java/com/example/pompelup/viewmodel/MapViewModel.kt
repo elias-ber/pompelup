@@ -47,7 +47,8 @@ data class MapUiState(
 }
 
 class MapViewModel(
-    private val stationRepository: StationRepository
+    private val stationRepository: StationRepository,
+    private val routeApi: RouteApi = RouteApi.instance
 ) : ViewModel() {
 
     companion object {
@@ -269,7 +270,7 @@ class MapViewModel(
                     "${start.longitude},${start.latitude};" +
                             "${end.lon},${end.lat}"
 
-                val response = RouteApi.instance.getRoute(
+                val response = routeApi.getRoute(
                     coordinates
                 )
 

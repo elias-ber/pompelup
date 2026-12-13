@@ -19,7 +19,9 @@ data class AddressUiState(
     val noResult: Boolean = false
 )
 
-class AddressViewModel : ViewModel() {
+class AddressViewModel(
+    private val addressApi: AddressApi = AddressApi.instance
+) : ViewModel() {
 
     private val _uiState = MutableStateFlow(AddressUiState())
     val uiState = _uiState.asStateFlow()
@@ -46,7 +48,7 @@ class AddressViewModel : ViewModel() {
 
             try {
 
-                val suggestions = AddressApi.instance
+                val suggestions = addressApi
                     .search(query)
                     .features
 

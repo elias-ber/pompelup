@@ -119,6 +119,23 @@ fun ProfileScreen(
                     Box(Modifier.padding(horizontal = 24.dp)) {
                         ErrorBanner(state.error.orEmpty())
                     }
+
+                    // Session enregistrée mais serveur injoignable au lancement
+                    if (backendViewModel.hasSavedSession) {
+                        TextButton(
+                            onClick = {
+                                withLocalNetwork {
+                                    backendViewModel.refreshUser()
+                                }
+                            },
+                            modifier = Modifier.align(Alignment.CenterHorizontally)
+                        ) {
+                            Text(
+                                text = stringResource(R.string.common_retry),
+                                color = PrimaryBlue
+                            )
+                        }
+                    }
                 }
 
                 AuthRequiredPrompt(

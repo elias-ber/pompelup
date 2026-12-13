@@ -10,7 +10,8 @@ import org.maplibre.spatialk.geojson.Position
 
 fun getUserLocation(
     context: Context,
-    onLocationReceived: (Position) -> Unit
+    onLocationReceived: (Position) -> Unit,
+    onError: () -> Unit
 ) {
     val finePermission = ContextCompat.checkSelfPermission(
         context,
@@ -23,6 +24,7 @@ fun getUserLocation(
     ) == PackageManager.PERMISSION_GRANTED
 
     if (!finePermission && !coarsePermission) {
+        onError()
         return
     }
 
@@ -40,6 +42,11 @@ fun getUserLocation(
                     longitude = location.longitude
                 )
             )
+        } else {
+            // Localisation désactivée ou position introuvable
+            onError()
         }
+    }.addOnFailureListener {
+        onError()
     }
 }

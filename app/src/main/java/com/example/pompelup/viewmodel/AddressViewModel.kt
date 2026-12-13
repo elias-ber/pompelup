@@ -14,7 +14,9 @@ import kotlinx.coroutines.launch
 data class AddressUiState(
     val query: String = "",
     val suggestions: List<Address> = emptyList(),
-    val error: Boolean = false
+    val loading: Boolean = false,
+    val error: Boolean = false,
+    val noResult: Boolean = false
 )
 
 class AddressViewModel : ViewModel() {
@@ -34,6 +36,10 @@ class AddressViewModel : ViewModel() {
 
         if (query.length < 3) return
 
+        _uiState.value = _uiState.value.copy(
+            loading = true
+        )
+
         searchJob = viewModelScope.launch {
 
             delay(350)
@@ -45,7 +51,9 @@ class AddressViewModel : ViewModel() {
                     .features
 
                 _uiState.value = _uiState.value.copy(
-                    suggestions = suggestions
+                    suggestions = suggestions,
+                    loading = false,
+                    noResult = suggestions.isEmpty()
                 )
 
             } catch (e: CancellationException) {
@@ -55,6 +63,7 @@ class AddressViewModel : ViewModel() {
             } catch (e: Exception) {
 
                 _uiState.value = _uiState.value.copy(
+                    loading = false,
                     error = true
                 )
             }

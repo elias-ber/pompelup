@@ -12,6 +12,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -191,6 +192,13 @@ fun RankingScreen(
                                 Text(stringResource(R.string.common_retry))
                             }
                         }
+
+                        state.locationError -> Text(
+                            text = stringResource(R.string.location_error),
+                            modifier = Modifier.padding(24.dp),
+                            color = MaterialTheme.colorScheme.error,
+                            textAlign = TextAlign.Center
+                        )
 
                         else -> Text(
                             text = stringResource(R.string.ranking_empty),

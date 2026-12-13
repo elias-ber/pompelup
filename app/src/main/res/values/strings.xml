@@ -17,9 +17,13 @@
     <string name="fuel_price_unit">€/L</string>
     <string name="stations_loading">Recherche des stations...</string>
     <string name="stations_error">Impossible de récupérer les stations</string>
+    <string name="stations_empty">Aucune station dans un rayon de 5 km</string>
+    <string name="location_loading">Recherche de votre position...</string>
+    <string name="location_error">Position indisponible. Activez la localisation ou recherchez une adresse.</string>
     <string name="map_gps">GPS</string>
     <string name="map_search_placeholder">Rechercher une adresse</string>
     <string name="map_search_error">Recherche indisponible</string>
+    <string name="map_search_empty">Aucune adresse trouvée</string>
     <string name="map_station_default_name">Station-service</string>
     <string name="map_station_best_price">La moins chère en %1$s</string>
     <string name="map_station_rank">%1$de moins chère en %2$s</string>

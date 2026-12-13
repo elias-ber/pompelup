@@ -88,7 +88,7 @@ fun AddressSearchBar(
             Spacer(Modifier.height(8.dp))
         }
 
-        if (state.error) {
+        if (state.error || state.noResult) {
 
             Surface(
                 shape = RoundedCornerShape(12.dp),
@@ -96,9 +96,17 @@ fun AddressSearchBar(
             ) {
 
                 Text(
-                    text = stringResource(R.string.map_search_error),
+                    text = stringResource(
+                        if (state.error)
+                            R.string.map_search_error
+                        else
+                            R.string.map_search_empty
+                    ),
                     modifier = Modifier.padding(12.dp),
-                    color = Color(0xFFB34300)
+                    color = if (state.error)
+                        Color(0xFFB34300)
+                    else
+                        Color(0xFF68707C)
                 )
             }
 
@@ -125,6 +133,17 @@ fun AddressSearchBar(
                     )
                 },
                 singleLine = true,
+                leadingIcon = if (state.loading) {
+                    {
+                        CircularProgressIndicator(
+                            modifier = Modifier.size(20.dp),
+                            color = PrimaryBlue,
+                            strokeWidth = 2.dp
+                        )
+                    }
+                } else {
+                    null
+                },
                 trailingIcon = {
 
                     if (state.query.isNotEmpty()) {

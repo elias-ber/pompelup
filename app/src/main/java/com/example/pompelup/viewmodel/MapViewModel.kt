@@ -30,12 +30,21 @@ data class MapUiState(
     val cheapestIds: Set<Long> = emptySet(),
     val loading: Boolean = false,
     val error: Boolean = false,
+    val locating: Boolean = false,
+    val locationError: Boolean = false,
     val destination: Station? = null,
     val route: Route? = null,
     val routeLoading: Boolean = false,
     val routeError: Boolean = false,
     val cameraRequest: Int = 0
-)
+) {
+    // Recherche terminée sans erreur, mais aucune station trouvée
+    val isEmpty: Boolean
+        get() = searchPosition != null &&
+                stations.isEmpty() &&
+                !loading &&
+                !error
+}
 
 class MapViewModel(
     private val stationRepository: StationRepository
@@ -56,10 +65,27 @@ class MapViewModel(
     private var stationsJob: Job? = null
     private var routeJob: Job? = null
 
+    fun onLocationRequested() {
+
+        _uiState.value = _uiState.value.copy(
+            locating = true,
+            locationError = false
+        )
+    }
+
+    fun onLocationError() {
+
+        _uiState.value = _uiState.value.copy(
+            locating = false,
+            locationError = true
+        )
+    }
+
     fun updateUserPosition(position: Position) {
 
         _uiState.value = _uiState.value.copy(
-            userPosition = position
+            userPosition = position,
+            locating = false
         )
 
         searchAround(position)
@@ -71,6 +97,7 @@ class MapViewModel(
 
         _uiState.value = _uiState.value.copy(
             searchPosition = position,
+            locationError = false,
             selectedStation = null,
             cameraRequest = _uiState.value.cameraRequest + 1
         )
@@ -207,10 +234,24 @@ class MapViewModel(
 
     fun loadRoute(station: Station) {
 
-        val start = _uiState.value.searchPosition ?: return
-        val end = station.geom ?: return
-
         routeJob?.cancel()
+
+        val start = _uiState.value.searchPosition
+        val end = station.geom
+
+        // Sans point de départ ou d'arrivée, aucun itinéraire n'est possible
+        if (start == null || end == null) {
+
+            _uiState.value = _uiState.value.copy(
+                destination = station,
+                selectedStation = null,
+                route = null,
+                routeLoading = false,
+                routeError = true
+            )
+
+            return
+        }
 
         _uiState.value = _uiState.value.copy(
             destination = station,

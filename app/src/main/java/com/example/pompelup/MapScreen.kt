@@ -18,6 +18,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.example.pompelup.viewmodel.MapUiState
 import com.example.pompelup.viewmodel.MapViewModel
 import org.maplibre.spatialk.geojson.Position
 import org.maplibre.compose.camera.CameraPosition
@@ -56,6 +57,17 @@ fun MapScreen(
         state.userPosition?.let {UserLocationMarker(it)}
     }
 
+    fun locateUser() {
+
+        mapViewModel.onLocationRequested()
+
+        getUserLocation(
+            context = context,
+            onLocationReceived = mapViewModel::updateUserPosition,
+            onError = mapViewModel::onLocationError
+        )
+    }
+
     val permissionLauncher =
         rememberLauncherForActivityResult(
             contract =
@@ -71,9 +83,9 @@ fun MapScreen(
                 ] == true
             ) {
 
-                getUserLocation(context) { position ->
-                    mapViewModel.updateUserPosition(position)
-                }
+                locateUser()
+            } else {
+                mapViewModel.onLocationError()
             }
         }
 
@@ -91,9 +103,7 @@ fun MapScreen(
 
         if (finePermission || coarsePermission) {
 
-            getUserLocation(context) { position ->
-                mapViewModel.updateUserPosition(position)
-            }
+            locateUser()
 
         } else {
 
@@ -199,17 +209,15 @@ fun MapScreen(
 
             Spacer(Modifier.height(12.dp))
 
-            if (state.loading || state.error) {
-
-                StationsStatus(
-                    loading = state.loading,
-                    onRetry = {
-                        mapViewModel.retry()
-                    }
-                )
-
-                Spacer(Modifier.height(12.dp))
-            }
+            MapStatus(
+                state = state,
+                onRetryStations = {
+                    mapViewModel.retry()
+                },
+                onRetryLocation = {
+                    requestLocation()
+                }
+            )
 
             if (state.destination != null) {
 
@@ -328,14 +336,53 @@ fun MapScreen(
     }
 }
 
+// Affiche un seul message à la fois : chargement, erreur ou aucun résultat
 @Composable
-private fun StationsStatus(
-    loading: Boolean,
-    onRetry: () -> Unit
+private fun MapStatus(
+    state: MapUiState,
+    onRetryStations: () -> Unit,
+    onRetryLocation: () -> Unit
+) {
+
+    when {
+
+        state.loading -> StatusCard(
+            message = stringResource(R.string.stations_loading),
+            loading = true
+        )
+
+        state.locating -> StatusCard(
+            message = stringResource(R.string.location_loading),
+            loading = true
+        )
+
+        state.error -> StatusCard(
+            message = stringResource(R.string.stations_error),
+            onRetry = onRetryStations
+        )
+
+        state.locationError -> StatusCard(
+            message = stringResource(R.string.location_error),
+            onRetry = onRetryLocation
+        )
+
+        state.isEmpty -> StatusCard(
+            message = stringResource(R.string.stations_empty)
+        )
+    }
+}
+
+@Composable
+private fun StatusCard(
+    message: String,
+    loading: Boolean = false,
+    onRetry: (() -> Unit)? = null
 ) {
 
     Surface(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(bottom = 12.dp),
         shape = RoundedCornerShape(18.dp),
         color = Color.White,
         shadowElevation = 4.dp
@@ -343,22 +390,25 @@ private fun StationsStatus(
 
         Row(
             modifier = Modifier.padding(14.dp),
-            verticalAlignment = Alignment.CenterVertically
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {
 
+            if (loading) {
+                CircularProgressIndicator(
+                    modifier = Modifier.size(20.dp),
+                    color = PrimaryBlue,
+                    strokeWidth = 2.dp
+                )
+            }
+
             Text(
-                text = stringResource(
-                    if (loading)
-                        R.string.stations_loading
-                    else
-                        R.string.stations_error
-                ),
+                text = message,
                 modifier = Modifier.weight(1f),
-                color = if (loading) Color.Black else Color(0xFFB34300)
+                color = if (onRetry != null) Color(0xFFB34300) else Color.Black
             )
 
-            if (!loading) {
-
+            if (onRetry != null) {
                 TextButton(onClick = onRetry) {
                     Text(
                         text = stringResource(R.string.common_retry),

@@ -20,6 +20,7 @@ data class RankingUiState(
     val distances: Map<Long, Double> = emptyMap(),
     val loading: Boolean = false,
     val error: Boolean = false,
+    val locationError: Boolean = false,
     val likedStationIds: Set<Long> = emptySet(),
     val favoritesEnabled: Boolean = false,
     val favoriteError: String? = null
@@ -58,8 +59,9 @@ class RankingViewModel(
                         selectedFuel = map.selectedFuel,
                         stations = sortedStations(map, it.sortByPrice),
                         distances = map.distances,
-                        loading = map.loading,
-                        error = map.error
+                        loading = map.loading || map.locating,
+                        error = map.error,
+                        locationError = map.locationError
                     )
                 }
             }

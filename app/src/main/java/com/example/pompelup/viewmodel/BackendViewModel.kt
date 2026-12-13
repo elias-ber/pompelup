@@ -55,10 +55,14 @@ class BackendViewModel(
     private val _uiState = MutableStateFlow(BackendUiState())
     val uiState = _uiState.asStateFlow()
 
-    init {
-        // Session conservée d'un lancement précédent : on recharge l'utilisateur
-        if (authRepository.isLoggedIn) {
-            refreshUser()
+    // Session conservée d'un lancement précédent, à recharger avec refreshUser().
+    // Le rechargement est lancé par l'UI une fois la permission réseau local obtenue.
+    val hasSavedSession: Boolean
+        get() = authRepository.isLoggedIn
+
+    fun reportError(message: String) {
+        _uiState.update {
+            it.copy(error = message)
         }
     }
 

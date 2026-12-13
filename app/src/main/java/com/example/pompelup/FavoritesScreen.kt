@@ -26,6 +26,8 @@ fun FavoritesScreen(
     backendViewModel: BackendViewModel,
     favoritesViewModel: FavoritesViewModel,
     onStationSelected: (Station) -> Unit,
+    onLoginClick: () -> Unit,
+    onSignInClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
 
@@ -74,8 +76,10 @@ fun FavoritesScreen(
 
             !backendState.isLoggedIn -> {
 
-                FavoritesMessage(
-                    stringResource(R.string.favorites_login_required)
+                AuthRequiredPrompt(
+                    message = stringResource(R.string.favorites_login_required),
+                    onLoginClick = onLoginClick,
+                    onSignInClick = onSignInClick
                 )
             }
 

@@ -28,7 +28,8 @@ fun RankingScreen(
     mapViewModel: MapViewModel,
     backendViewModel: BackendViewModel,
     favoritesViewModel: FavoritesViewModel,
-    onStationSelected: (Station) -> Unit
+    onStationSelected: (Station) -> Unit,
+    onAuthRequested: (AuthDestination) -> Unit
 ) {
 
     val state by mapViewModel.uiState.collectAsStateWithLifecycle()
@@ -248,6 +249,12 @@ fun RankingScreen(
                 backendViewModel = backendViewModel,
                 favoritesViewModel = favoritesViewModel,
                 onStationSelected = onStationSelected,
+                onLoginClick = {
+                    onAuthRequested(AuthDestination.LOGIN)
+                },
+                onSignInClick = {
+                    onAuthRequested(AuthDestination.SIGN_IN)
+                },
                 modifier = Modifier.weight(1f)
             )
         }

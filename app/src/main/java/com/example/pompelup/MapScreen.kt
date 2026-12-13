@@ -199,6 +199,18 @@ fun MapScreen(
 
             Spacer(Modifier.height(12.dp))
 
+            if (state.loading || state.error) {
+
+                StationsStatus(
+                    loading = state.loading,
+                    onRetry = {
+                        mapViewModel.retry()
+                    }
+                )
+
+                Spacer(Modifier.height(12.dp))
+            }
+
             if (state.destination != null) {
 
                 Surface(
@@ -313,5 +325,47 @@ fun MapScreen(
                 mapViewModel.loadRoute(station)
             }
         )
+    }
+}
+
+@Composable
+private fun StationsStatus(
+    loading: Boolean,
+    onRetry: () -> Unit
+) {
+
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(18.dp),
+        color = Color.White,
+        shadowElevation = 4.dp
+    ) {
+
+        Row(
+            modifier = Modifier.padding(14.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+
+            Text(
+                text = stringResource(
+                    if (loading)
+                        R.string.stations_loading
+                    else
+                        R.string.stations_error
+                ),
+                modifier = Modifier.weight(1f),
+                color = if (loading) Color.Black else Color(0xFFB34300)
+            )
+
+            if (!loading) {
+
+                TextButton(onClick = onRetry) {
+                    Text(
+                        text = stringResource(R.string.common_retry),
+                        color = PrimaryBlue
+                    )
+                }
+            }
+        }
     }
 }

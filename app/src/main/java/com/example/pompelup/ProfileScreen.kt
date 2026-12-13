@@ -8,7 +8,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -20,22 +19,36 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.pompelup.model.User
-import com.example.pompelup.viewmodel.BackendUiState
 import com.example.pompelup.viewmodel.BackendViewModel
+import com.example.pompelup.viewmodel.LoginViewModel
+import com.example.pompelup.viewmodel.ProfileUiState
+import com.example.pompelup.viewmodel.ProfileViewModel
+import com.example.pompelup.viewmodel.SignInViewModel
 
 @Composable
 fun ProfileScreen(
+    profileViewModel: ProfileViewModel,
+    loginViewModel: LoginViewModel,
+    signInViewModel: SignInViewModel,
     backendViewModel: BackendViewModel,
     authDestination: AuthDestination?,
     onAuthDestinationChange: (AuthDestination?) -> Unit,
     withLocalNetwork: (action: () -> Unit) -> Unit
 ) {
 
-    val state by backendViewModel.uiState
+    val state by profileViewModel.uiState
+        .collectAsStateWithLifecycle()
+
+    val loginState by loginViewModel.uiState
+        .collectAsStateWithLifecycle()
+
+    val signInState by signInViewModel.uiState
         .collectAsStateWithLifecycle()
 
     fun navigate(destination: AuthDestination?) {
         backendViewModel.clearError()
+        loginViewModel.clearForm()
+        signInViewModel.clearForm()
         onAuthDestinationChange(destination)
     }
 
@@ -46,15 +59,20 @@ fun ProfileScreen(
         user != null -> ProfileContent(
             user = user,
             state = state,
+            profileViewModel = profileViewModel,
             backendViewModel = backendViewModel
         )
 
         authDestination == AuthDestination.LOGIN -> LoginScreen(
-            loading = state.loading,
-            error = state.error,
-            onLogin = { mail, password ->
+            state = loginState,
+            onMailChange = loginViewModel::updateMail,
+            onPasswordChange = loginViewModel::updatePassword,
+            onLogin = {
                 withLocalNetwork {
-                    backendViewModel.login(mail, password)
+                    backendViewModel.login(
+                        loginState.mail.trim(),
+                        loginState.password
+                    )
                 }
             },
             onGoToSignIn = { navigate(AuthDestination.SIGN_IN) },
@@ -62,11 +80,18 @@ fun ProfileScreen(
         )
 
         authDestination == AuthDestination.SIGN_IN -> SignInScreen(
-            loading = state.loading,
-            error = state.error,
-            onSignIn = { username, mail, password ->
+            state = signInState,
+            onUsernameChange = signInViewModel::updateUsername,
+            onMailChange = signInViewModel::updateMail,
+            onPasswordChange = signInViewModel::updatePassword,
+            onConfirmationChange = signInViewModel::updateConfirmation,
+            onSignIn = {
                 withLocalNetwork {
-                    backendViewModel.register(username, mail, password)
+                    backendViewModel.register(
+                        signInState.username.trim(),
+                        signInState.mail.trim(),
+                        signInState.password
+                    )
                 }
             },
             onGoToLogin = { navigate(AuthDestination.LOGIN) },
@@ -110,11 +135,10 @@ fun ProfileScreen(
 @Composable
 private fun ProfileContent(
     user: User,
-    state: BackendUiState,
+    state: ProfileUiState,
+    profileViewModel: ProfileViewModel,
     backendViewModel: BackendViewModel
 ) {
-
-    var showDeleteDialog by remember { mutableStateOf(false) }
 
     Column(
         modifier = Modifier
@@ -139,13 +163,13 @@ private fun ProfileContent(
         ) {
 
             ProfileStat(
-                value = state.likedStationIds.size,
+                value = state.favoritesCount,
                 label = stringResource(R.string.profile_stat_favorites),
                 modifier = Modifier.weight(1f)
             )
 
             ProfileStat(
-                value = state.reviews.size,
+                value = state.reviewsCount,
                 label = stringResource(R.string.profile_stat_reviews),
                 modifier = Modifier.weight(1f)
             )
@@ -156,18 +180,22 @@ private fun ProfileContent(
         }
 
         UsernameSection(
-            user = user,
-            loading = state.loading,
-            onSave = { backendViewModel.updateUser(username = it) }
+            state = state,
+            onUsernameChange = profileViewModel::updateUsername,
+            onSave = {
+                backendViewModel.updateUser(username = state.username.trim())
+            }
         )
 
         PasswordSection(
-            loading = state.loading,
-            error = state.error,
-            onSave = { current, new ->
+            state = state,
+            onCurrentPasswordChange = profileViewModel::updateCurrentPassword,
+            onNewPasswordChange = profileViewModel::updateNewPassword,
+            onSave = {
+                profileViewModel.onPasswordSubmitted()
                 backendViewModel.updateUser(
-                    password = new,
-                    currentPassword = current
+                    password = state.newPassword,
+                    currentPassword = state.currentPassword
                 )
             }
         )
@@ -187,7 +215,7 @@ private fun ProfileContent(
         }
 
         TextButton(
-            onClick = { showDeleteDialog = true },
+            onClick = { profileViewModel.showDeleteDialog(true) },
             modifier = Modifier.fillMaxWidth(),
             enabled = !state.loading
         ) {
@@ -198,16 +226,16 @@ private fun ProfileContent(
         }
     }
 
-    if (showDeleteDialog) {
+    if (state.showDeleteDialog) {
 
         AlertDialog(
-            onDismissRequest = { showDeleteDialog = false },
+            onDismissRequest = { profileViewModel.showDeleteDialog(false) },
             title = { Text(stringResource(R.string.profile_delete_title)) },
             text = { Text(stringResource(R.string.profile_delete_message)) },
             confirmButton = {
                 TextButton(
                     onClick = {
-                        showDeleteDialog = false
+                        profileViewModel.showDeleteDialog(false)
                         backendViewModel.deleteAccount()
                     }
                 ) {
@@ -218,7 +246,7 @@ private fun ProfileContent(
                 }
             },
             dismissButton = {
-                TextButton(onClick = { showDeleteDialog = false }) {
+                TextButton(onClick = { profileViewModel.showDeleteDialog(false) }) {
                     Text(stringResource(R.string.common_cancel))
                 }
             }
@@ -302,83 +330,50 @@ private fun ProfileStat(
 
 @Composable
 private fun UsernameSection(
-    user: User,
-    loading: Boolean,
-    onSave: (String) -> Unit
+    state: ProfileUiState,
+    onUsernameChange: (String) -> Unit,
+    onSave: () -> Unit
 ) {
-
-    var username by rememberSaveable(user.username) {
-        mutableStateOf(user.username)
-    }
-
-    val canSave = !loading &&
-            username.isNotBlank() &&
-            username.trim() != user.username
 
     ProfileCard {
 
         SectionTitle(stringResource(R.string.profile_section_username))
 
         AuthTextField(
-            value = username,
-            onValueChange = { username = it },
+            value = state.username,
+            onValueChange = onUsernameChange,
             label = stringResource(R.string.auth_username),
             keyboardType = KeyboardType.Text,
             imeAction = ImeAction.Done,
-            onDone = { if (canSave) onSave(username.trim()) }
+            onDone = { if (state.canSaveUsername) onSave() }
         )
 
         Spacer(Modifier.height(8.dp))
 
         AuthSubmitButton(
             text = stringResource(R.string.common_save),
-            enabled = canSave,
-            loading = loading && username.trim() != user.username,
-            onClick = { onSave(username.trim()) }
+            enabled = state.canSaveUsername,
+            loading = state.loading && state.usernameChanged,
+            onClick = onSave
         )
     }
 }
 
 @Composable
 private fun PasswordSection(
-    loading: Boolean,
-    error: String?,
-    onSave: (current: String, new: String) -> Unit
+    state: ProfileUiState,
+    onCurrentPasswordChange: (String) -> Unit,
+    onNewPasswordChange: (String) -> Unit,
+    onSave: () -> Unit
 ) {
-
-    var current by remember { mutableStateOf("") }
-    var new by remember { mutableStateOf("") }
-    var submitted by remember { mutableStateOf(false) }
-    var success by remember { mutableStateOf(false) }
-
-    // Fin de la requête : on vide les champs si elle a réussi
-    LaunchedEffect(loading) {
-        if (submitted && !loading) {
-            submitted = false
-            if (error == null) {
-                current = ""
-                new = ""
-                success = true
-            }
-        }
-    }
-
-    val canSave = !loading && current.isNotBlank() && new.isNotBlank()
-
-    fun save() {
-        if (!canSave) return
-        success = false
-        submitted = true
-        onSave(current, new)
-    }
 
     ProfileCard {
 
         SectionTitle(stringResource(R.string.profile_section_password))
 
         AuthTextField(
-            value = current,
-            onValueChange = { current = it; success = false },
+            value = state.currentPassword,
+            onValueChange = onCurrentPasswordChange,
             label = stringResource(R.string.profile_current_password),
             keyboardType = KeyboardType.Password,
             imeAction = ImeAction.Next,
@@ -386,16 +381,16 @@ private fun PasswordSection(
         )
 
         AuthTextField(
-            value = new,
-            onValueChange = { new = it; success = false },
+            value = state.newPassword,
+            onValueChange = onNewPasswordChange,
             label = stringResource(R.string.profile_new_password),
             keyboardType = KeyboardType.Password,
             imeAction = ImeAction.Done,
             isPassword = true,
-            onDone = ::save
+            onDone = { if (state.canSavePassword) onSave() }
         )
 
-        if (success) {
+        if (state.passwordUpdated) {
             Text(
                 text = stringResource(R.string.profile_password_updated),
                 color = Color(0xFF1E8E3E),
@@ -407,9 +402,9 @@ private fun PasswordSection(
 
         AuthSubmitButton(
             text = stringResource(R.string.common_save),
-            enabled = canSave,
-            loading = loading && submitted,
-            onClick = ::save
+            enabled = state.canSavePassword,
+            loading = state.loading && state.passwordSubmitted,
+            onClick = onSave
         )
     }
 }

@@ -15,6 +15,8 @@
     <string name="fuel_gplc">GPLc</string>
     <string name="fuel_price_format">%1$.3f</string>
     <string name="fuel_price_unit">€/L</string>
+    <string name="stations_loading">Recherche des stations...</string>
+    <string name="stations_error">Impossible de récupérer les stations</string>
     <string name="map_gps">GPS</string>
     <string name="map_search_placeholder">Rechercher une adresse</string>
     <string name="map_search_error">Recherche indisponible</string>

@@ -28,6 +28,8 @@ data class MapUiState(
     val nearestStations: List<Station> = emptyList(),
     val distances: Map<Long, Double> = emptyMap(),
     val cheapestIds: Set<Long> = emptySet(),
+    val loading: Boolean = false,
+    val error: Boolean = false,
     val destination: Station? = null,
     val route: Route? = null,
     val routeLoading: Boolean = false,
@@ -76,13 +78,19 @@ class MapViewModel(
         loadStations(position)
     }
 
+    fun retry() {
+        _uiState.value.searchPosition?.let { loadStations(it) }
+    }
+
     private fun loadStations(position: Position) {
 
         stationsJob?.cancel()
 
         _uiState.value = _uiState.value.copy(
             stations = emptyList(),
-            distances = emptyMap()
+            distances = emptyMap(),
+            loading = true,
+            error = false
         )
 
         updateRanking()
@@ -102,7 +110,8 @@ class MapViewModel(
 
                 _uiState.value = _uiState.value.copy(
                     stations = stations,
-                    distances = distances
+                    distances = distances,
+                    loading = false
                 )
 
                 updateRanking()
@@ -114,6 +123,11 @@ class MapViewModel(
             } catch (e: Exception) {
 
                 Log.e("STATIONS", "Erreur de récupération", e)
+
+                _uiState.value = _uiState.value.copy(
+                    loading = false,
+                    error = true
+                )
             }
         }
     }

@@ -6,7 +6,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -22,9 +21,11 @@ import com.example.pompelup.model.Station
 import com.example.pompelup.viewmodel.BackendViewModel
 import com.example.pompelup.viewmodel.FavoritesViewModel
 import com.example.pompelup.viewmodel.MapViewModel
+import com.example.pompelup.viewmodel.RankingViewModel
 
 @Composable
 fun RankingScreen(
+    rankingViewModel: RankingViewModel,
     mapViewModel: MapViewModel,
     backendViewModel: BackendViewModel,
     favoritesViewModel: FavoritesViewModel,
@@ -32,24 +33,7 @@ fun RankingScreen(
     onAuthRequested: (AuthDestination) -> Unit
 ) {
 
-    val state by mapViewModel.uiState.collectAsStateWithLifecycle()
-
-    val backendState by backendViewModel.uiState
-        .collectAsStateWithLifecycle()
-
-    var selectedTab by rememberSaveable {
-        mutableIntStateOf(0)
-    }
-
-    var sortByPrice by rememberSaveable {
-        mutableStateOf(true)
-    }
-
-    val stations = if (sortByPrice) {
-        state.rankedStations
-    } else {
-        state.nearestStations
-    }
+    val state by rankingViewModel.uiState.collectAsStateWithLifecycle()
 
     Column(
         modifier = Modifier
@@ -59,15 +43,15 @@ fun RankingScreen(
     ) {
 
         TabRow(
-            selectedTabIndex = selectedTab,
+            selectedTabIndex = state.selectedTab,
             containerColor = Color.White,
             contentColor = Color(0xFF2457FF)
         ) {
 
             Tab(
-                selected = selectedTab == 0,
+                selected = state.selectedTab == 0,
                 onClick = {
-                    selectedTab = 0
+                    rankingViewModel.selectTab(0)
                 },
                 text = {
                     Text(stringResource(R.string.ranking_tab))
@@ -75,9 +59,9 @@ fun RankingScreen(
             )
 
             Tab(
-                selected = selectedTab == 1,
+                selected = state.selectedTab == 1,
                 onClick = {
-                    selectedTab = 1
+                    rankingViewModel.selectTab(1)
                 },
                 text = {
                     Text(stringResource(R.string.favorites_tab))
@@ -85,7 +69,7 @@ fun RankingScreen(
             )
         }
 
-        if (selectedTab == 0) {
+        if (state.selectedTab == 0) {
 
             Column(
                 modifier = Modifier
@@ -95,7 +79,7 @@ fun RankingScreen(
 
                 Text(
                     text = stringResource(
-                        if (sortByPrice)
+                        if (state.sortByPrice)
                             R.string.ranking_title_cheapest
                         else
                             R.string.ranking_title_nearest,
@@ -110,8 +94,8 @@ fun RankingScreen(
                 Text(
                     text = pluralStringResource(
                         R.plurals.ranking_station_count,
-                        stations.size,
-                        stations.size
+                        state.stations.size,
+                        state.stations.size
                     ),
                     fontSize = 14.sp,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -133,9 +117,9 @@ fun RankingScreen(
             ) {
 
                 FilterChip(
-                    selected = sortByPrice,
+                    selected = state.sortByPrice,
                     onClick = {
-                        sortByPrice = true
+                        rankingViewModel.sortBy(price = true)
                     },
                     label = {
                         Text(
@@ -149,9 +133,9 @@ fun RankingScreen(
                 )
 
                 FilterChip(
-                    selected = !sortByPrice,
+                    selected = !state.sortByPrice,
                     onClick = {
-                        sortByPrice = false
+                        rankingViewModel.sortBy(price = false)
                     },
                     label = {
                         Text(
@@ -165,17 +149,17 @@ fun RankingScreen(
                 )
             }
 
-            if (backendState.error != null) {
+            if (state.favoriteError != null) {
 
                 Text(
-                    text = backendState.error.orEmpty(),
+                    text = state.favoriteError.orEmpty(),
                     modifier = Modifier.padding(horizontal = 16.dp),
                     color = MaterialTheme.colorScheme.error,
                     fontSize = 13.sp
                 )
             }
 
-            if (stations.isEmpty()) {
+            if (state.stations.isEmpty()) {
 
                 Box(
                     modifier = Modifier
@@ -184,10 +168,35 @@ fun RankingScreen(
                     contentAlignment = Alignment.Center
                 ) {
 
-                    Text(
-                        text = stringResource(R.string.ranking_empty),
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
+                    when {
+
+                        state.loading -> CircularProgressIndicator(
+                            color = PrimaryBlue
+                        )
+
+                        state.error -> Column(
+                            horizontalAlignment = Alignment.CenterHorizontally
+                        ) {
+
+                            Text(
+                                text = stringResource(R.string.stations_error),
+                                color = MaterialTheme.colorScheme.error
+                            )
+
+                            TextButton(
+                                onClick = {
+                                    mapViewModel.retry()
+                                }
+                            ) {
+                                Text(stringResource(R.string.common_retry))
+                            }
+                        }
+
+                        else -> Text(
+                            text = stringResource(R.string.ranking_empty),
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
                 }
 
             } else {
@@ -201,7 +210,7 @@ fun RankingScreen(
                 ) {
 
                     itemsIndexed(
-                        items = stations,
+                        items = state.stations,
                         key = { _, station -> station.id }
                     ) { index, station ->
 
@@ -210,9 +219,8 @@ fun RankingScreen(
                             fuel = state.selectedFuel,
                             rank = index + 1,
                             distance = state.distances[station.id],
-                            liked = station.id in backendState.likedStationIds,
-                            favoriteEnabled = backendState.isLoggedIn &&
-                                    !backendState.loading,
+                            liked = station.id in state.likedStationIds,
+                            favoriteEnabled = state.favoritesEnabled,
                             onFavoriteClick = {
                                 backendViewModel.toggleLike(station.id)
                             },

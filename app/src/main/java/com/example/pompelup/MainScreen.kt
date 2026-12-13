@@ -17,14 +17,22 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.pompelup.viewmodel.BackendViewModel
 import com.example.pompelup.viewmodel.FavoritesViewModel
+import com.example.pompelup.viewmodel.LoginViewModel
 import com.example.pompelup.viewmodel.MapViewModel
+import com.example.pompelup.viewmodel.ProfileViewModel
+import com.example.pompelup.viewmodel.RankingViewModel
+import com.example.pompelup.viewmodel.SignInViewModel
 import kotlinx.coroutines.launch
 
 @Composable
 fun MainScreen(
     mapViewModel: MapViewModel,
     backendViewModel: BackendViewModel,
-    favoritesViewModel: FavoritesViewModel
+    favoritesViewModel: FavoritesViewModel,
+    rankingViewModel: RankingViewModel,
+    profileViewModel: ProfileViewModel,
+    loginViewModel: LoginViewModel,
+    signInViewModel: SignInViewModel
 ) {
 
     val pagerState = rememberPagerState(
@@ -161,6 +169,7 @@ fun MainScreen(
                 when (page) {
 
                     0 -> RankingScreen(
+                        rankingViewModel = rankingViewModel,
                         mapViewModel = mapViewModel,
                         backendViewModel = backendViewModel,
                         favoritesViewModel = favoritesViewModel,
@@ -184,6 +193,9 @@ fun MainScreen(
                     )
 
                     2 -> ProfileScreen(
+                        profileViewModel = profileViewModel,
+                        loginViewModel = loginViewModel,
+                        signInViewModel = signInViewModel,
                         backendViewModel = backendViewModel,
                         authDestination = authDestination,
                         withLocalNetwork = ::withLocalNetwork,

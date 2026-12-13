@@ -12,7 +12,11 @@ import com.example.pompelup.data.UserRepository
 import com.example.pompelup.ui.theme.PompelupTheme
 import com.example.pompelup.viewmodel.BackendViewModel
 import com.example.pompelup.viewmodel.FavoritesViewModel
+import com.example.pompelup.viewmodel.LoginViewModel
 import com.example.pompelup.viewmodel.MapViewModel
+import com.example.pompelup.viewmodel.ProfileViewModel
+import com.example.pompelup.viewmodel.RankingViewModel
+import com.example.pompelup.viewmodel.SignInViewModel
 
 class MainActivity : ComponentActivity() {
 
@@ -60,10 +64,33 @@ class MainActivity : ComponentActivity() {
                     )
                 )
 
+                val rankingViewModel: RankingViewModel = viewModel(
+                    factory = RankingViewModel.factory(
+                        mapViewModel.uiState,
+                        backendViewModel.uiState
+                    )
+                )
+
+                val profileViewModel: ProfileViewModel = viewModel(
+                    factory = ProfileViewModel.factory(backendViewModel.uiState)
+                )
+
+                val loginViewModel: LoginViewModel = viewModel(
+                    factory = LoginViewModel.factory(backendViewModel.uiState)
+                )
+
+                val signInViewModel: SignInViewModel = viewModel(
+                    factory = SignInViewModel.factory(backendViewModel.uiState)
+                )
+
                 MainScreen(
                     mapViewModel = mapViewModel,
                     backendViewModel = backendViewModel,
-                    favoritesViewModel = favoritesViewModel
+                    favoritesViewModel = favoritesViewModel,
+                    rankingViewModel = rankingViewModel,
+                    profileViewModel = profileViewModel,
+                    loginViewModel = loginViewModel,
+                    signInViewModel = signInViewModel
                 )
             }
         }

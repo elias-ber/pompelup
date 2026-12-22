@@ -4,6 +4,7 @@ import android.Manifest
 import android.content.pm.PackageManager
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
@@ -11,6 +12,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -23,8 +25,10 @@ import com.example.pompelup.viewmodel.MapViewModel
 import org.maplibre.spatialk.geojson.Position
 import org.maplibre.compose.camera.CameraPosition
 import org.maplibre.compose.camera.CameraUpdate
+import org.maplibre.compose.map.MapState
 import org.maplibre.compose.map.MaplibreMap
 import org.maplibre.compose.map.rememberMapState
+import org.maplibre.compose.overlay.CompassDefaults
 import org.maplibre.compose.overlay.MapOverlay
 import org.maplibre.compose.overlay.include
 import org.maplibre.compose.style.BaseStyle
@@ -149,7 +153,8 @@ fun MapScreen(
             state = mapState
         ) {
 
-            include(MapOverlay.Default)
+            // Logo et crédits seulement pour ne plus afficher la boussole
+            include(MapOverlay.AttributionOnly)
 
             state.stations.forEach { station ->
 
@@ -196,6 +201,12 @@ fun MapScreen(
                 .padding(16.dp),
             horizontalAlignment = Alignment.End
         ) {
+
+            CompassButton(
+                mapState = mapState
+            )
+
+            Spacer(Modifier.height(12.dp))
 
             FloatingActionButton(
                 onClick = {
@@ -420,5 +431,36 @@ private fun StatusCard(
                 }
             }
         }
+    }
+}
+
+// L'aiguille de la boussole suit la rotation de la carte via la MapState
+@Composable
+private fun CompassButton(
+    mapState: MapState
+) {
+
+
+    // Même Composable que le bouton GPS
+    FloatingActionButton(
+        onClick = {
+            mapState.setCameraPosition(
+                mapState.cameraPosition.copy(bearing = 0.0, pitch = 0.0)
+            )
+        },
+        containerColor = Color.White
+    ) {
+
+        //Image fournit par MapLibre
+        Image(
+            painter = CompassDefaults.needlePainter(),
+            contentDescription = stringResource(R.string.map_compass),
+            modifier = Modifier
+                .size(28.dp)
+                .graphicsLayer {
+                    rotationZ = -mapState.cameraPosition.bearing.toFloat()
+                    rotationX = mapState.cameraPosition.pitch.toFloat()
+                }
+        )
     }
 }

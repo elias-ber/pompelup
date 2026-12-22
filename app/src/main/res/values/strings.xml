@@ -21,6 +21,7 @@
     <string name="location_loading">Recherche de votre position...</string>
     <string name="location_error">Position indisponible. Activez la localisation ou recherchez une adresse.</string>
     <string name="map_gps">GPS</string>
+    <string name="map_compass">Boussole : remettre la carte vers le nord</string>
     <string name="map_search_placeholder">Rechercher une adresse</string>
     <string name="map_search_error">Recherche indisponible</string>
     <string name="map_search_empty">Aucune adresse trouvée</string>

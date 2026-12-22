@@ -29,6 +29,9 @@ import org.maplibre.compose.overlay.MapOverlay
 import org.maplibre.compose.overlay.include
 import org.maplibre.compose.style.BaseStyle
 import kotlin.math.roundToInt
+import com.example.pompelup.ui.theme.ErrorOrange
+import com.example.pompelup.ui.theme.PrimaryBlue
+import com.example.pompelup.ui.theme.TextSecondary
 
 @Composable
 fun MapScreen(
@@ -203,7 +206,7 @@ fun MapScreen(
 
                 Text(
                     text = stringResource(R.string.map_gps),
-                    color = Color(0xFF2457FF)
+                    color = PrimaryBlue
                 )
             }
 
@@ -255,7 +258,7 @@ fun MapScreen(
                                         text = stringResource(
                                             R.string.map_route_error
                                         ),
-                                        color = Color(0xFFB34300)
+                                        color = ErrorOrange
                                     )
                                 }
 
@@ -275,7 +278,7 @@ fun MapScreen(
                                             ),
                                             fontSize = 26.sp,
                                             fontWeight = FontWeight.Bold,
-                                            color = Color(0xFF2457FF)
+                                            color = PrimaryBlue
                                         )
 
                                         Text(
@@ -283,7 +286,7 @@ fun MapScreen(
                                                 R.string.map_route_distance,
                                                 route.distance / 1000
                                             ),
-                                            color = Color(0xFF68707C)
+                                            color = TextSecondary
                                         )
                                     }
                                 }
@@ -300,7 +303,7 @@ fun MapScreen(
                                 text = stringResource(
                                     R.string.common_close
                                 ),
-                                color = Color(0xFF2457FF)
+                                color = PrimaryBlue
                             )
                         }
                     }
@@ -405,7 +408,7 @@ private fun StatusCard(
             Text(
                 text = message,
                 modifier = Modifier.weight(1f),
-                color = if (onRetry != null) Color(0xFFB34300) else Color.Black
+                color = if (onRetry != null) ErrorOrange else Color.Black
             )
 
             if (onRetry != null) {

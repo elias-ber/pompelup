@@ -19,6 +19,11 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.pompelup.model.Address
 import com.example.pompelup.viewmodel.AddressViewModel
 import org.maplibre.spatialk.geojson.Position
+import com.example.pompelup.ui.theme.DividerGray
+import com.example.pompelup.ui.theme.ErrorOrange
+import com.example.pompelup.ui.theme.PrimaryBlue
+import com.example.pompelup.ui.theme.TextPrimary
+import com.example.pompelup.ui.theme.TextSecondary
 
 @Composable
 fun AddressSearchBar(
@@ -75,11 +80,11 @@ fun AddressSearchBar(
                                     selectAddress(address)
                                 }
                                 .padding(14.dp),
-                            color = Color(0xFF111418)
+                            color = TextPrimary
                         )
 
                         HorizontalDivider(
-                            color = Color(0xFFE4E7EC)
+                            color = DividerGray
                         )
                     }
                 }
@@ -104,9 +109,9 @@ fun AddressSearchBar(
                     ),
                     modifier = Modifier.padding(12.dp),
                     color = if (state.error)
-                        Color(0xFFB34300)
+                        ErrorOrange
                     else
-                        Color(0xFF68707C)
+                        TextSecondary
                 )
             }
 
@@ -172,11 +177,11 @@ fun AddressSearchBar(
                 colors = TextFieldDefaults.colors(
                     focusedContainerColor = Color.White,
                     unfocusedContainerColor = Color.White,
-                    focusedTextColor = Color(0xFF111418),
-                    unfocusedTextColor = Color(0xFF111418),
+                    focusedTextColor = TextPrimary,
+                    unfocusedTextColor = TextPrimary,
                     focusedIndicatorColor = Color.Transparent,
                     unfocusedIndicatorColor = Color.Transparent,
-                    cursorColor = Color(0xFF2457FF)
+                    cursorColor = PrimaryBlue
                 )
             )
         }

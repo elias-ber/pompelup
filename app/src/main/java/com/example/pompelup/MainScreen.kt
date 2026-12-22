@@ -23,6 +23,8 @@ import com.example.pompelup.viewmodel.ProfileViewModel
 import com.example.pompelup.viewmodel.RankingViewModel
 import com.example.pompelup.viewmodel.SignInViewModel
 import kotlinx.coroutines.launch
+import com.example.pompelup.ui.theme.PrimaryBlue
+import com.example.pompelup.ui.theme.TextSecondary
 
 @Composable
 fun MainScreen(
@@ -137,9 +139,9 @@ fun MainScreen(
                         Text(
                             text = stringResource(page),
                             color = if (selected)
-                                Color(0xFF2457FF)
+                                PrimaryBlue
                             else
-                                Color(0xFF68707C),
+                                TextSecondary,
                             fontWeight = if (selected)
                                 FontWeight.Bold
                             else

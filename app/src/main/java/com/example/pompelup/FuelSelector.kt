@@ -14,6 +14,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.pompelup.model.Fuel
+import com.example.pompelup.ui.theme.PrimaryBlue
+import com.example.pompelup.ui.theme.TextPrimary
 
 @Composable
 fun FuelSelector(
@@ -41,7 +43,7 @@ fun FuelSelector(
                 },
                 shape = RoundedCornerShape(50),
                 color = if (selected)
-                    Color(0xFF2457FF)
+                    PrimaryBlue
                 else
                     Color.White,
                 shadowElevation = 4.dp
@@ -56,7 +58,7 @@ fun FuelSelector(
                     color = if (selected)
                         Color.White
                     else
-                        Color(0xFF111418),
+                        TextPrimary,
                     fontWeight = FontWeight.SemiBold,
                     fontSize = 14.sp
                 )

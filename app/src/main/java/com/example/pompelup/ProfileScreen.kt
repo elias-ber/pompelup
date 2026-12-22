@@ -24,6 +24,8 @@ import com.example.pompelup.viewmodel.LoginViewModel
 import com.example.pompelup.viewmodel.ProfileUiState
 import com.example.pompelup.viewmodel.ProfileViewModel
 import com.example.pompelup.viewmodel.SignInViewModel
+import com.example.pompelup.ui.theme.PrimaryBlue
+import com.example.pompelup.ui.theme.SuccessGreen
 
 @Composable
 fun ProfileScreen(
@@ -410,7 +412,7 @@ private fun PasswordSection(
         if (state.passwordUpdated) {
             Text(
                 text = stringResource(R.string.profile_password_updated),
-                color = Color(0xFF1E8E3E),
+                color = SuccessGreen,
                 fontSize = 14.sp
             )
         }

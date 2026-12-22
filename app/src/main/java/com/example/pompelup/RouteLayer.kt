@@ -8,6 +8,7 @@ import org.maplibre.compose.expressions.dsl.const
 import org.maplibre.compose.layers.LineLayer
 import org.maplibre.compose.sources.GeoJsonData
 import org.maplibre.compose.sources.rememberGeoJsonSource
+import com.example.pompelup.ui.theme.PrimaryBlue
 
 @Composable
 fun RouteLayer(route: Route) {
@@ -28,7 +29,7 @@ fun RouteLayer(route: Route) {
     LineLayer(
         id = "route",
         source = source,
-        color = const(Color(0xFF2457FF)),
+        color = const(PrimaryBlue),
         width = const(5.dp)
     )
 }

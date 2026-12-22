@@ -22,8 +22,7 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-
-internal val PrimaryBlue = Color(0xFF2457FF)
+import com.example.pompelup.ui.theme.PrimaryBlue
 
 // Écran d'authentification affiché dans l'onglet Profil
 enum class AuthDestination {

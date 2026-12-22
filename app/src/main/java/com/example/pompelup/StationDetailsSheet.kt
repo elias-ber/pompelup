@@ -19,6 +19,13 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.pompelup.model.Fuel
 import com.example.pompelup.model.Station
 import com.example.pompelup.viewmodel.BackendViewModel
+import com.example.pompelup.ui.theme.AccentOrange
+import com.example.pompelup.ui.theme.ErrorOrange
+import com.example.pompelup.ui.theme.PrimaryBlue
+import com.example.pompelup.ui.theme.PrimaryBlueLight
+import com.example.pompelup.ui.theme.SurfaceLight
+import com.example.pompelup.ui.theme.TextPrimary
+import com.example.pompelup.ui.theme.TextSecondary
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -41,7 +48,7 @@ fun StationDetailsSheet(
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         containerColor = Color.White,
-        contentColor = Color(0xFF111418),
+        contentColor = TextPrimary,
         shape = RoundedCornerShape(
             topStart = 26.dp,
             topEnd = 26.dp
@@ -68,7 +75,7 @@ fun StationDetailsSheet(
                 text = "${station.cp.orEmpty()} " +
                         station.ville.orEmpty(),
                 fontSize = 14.sp,
-                color = Color(0xFF68707C)
+                color = TextSecondary
             )
 
             Spacer(Modifier.height(12.dp))
@@ -77,7 +84,7 @@ fun StationDetailsSheet(
 
                 Surface(
                     shape = RoundedCornerShape(50),
-                    color = Color(0xFFE9EFFF)
+                    color = PrimaryBlueLight
                 ) {
 
                     Text(
@@ -97,7 +104,7 @@ fun StationDetailsSheet(
                             horizontal = 12.dp,
                             vertical = 6.dp
                         ),
-                        color = Color(0xFF2457FF),
+                        color = PrimaryBlue,
                         fontSize = 12.sp,
                         fontWeight = FontWeight.SemiBold
                     )
@@ -146,10 +153,10 @@ fun StationDetailsSheet(
                     shape = RoundedCornerShape(16.dp),
                     colors = ButtonDefaults.buttonColors(
                         containerColor = if (liked)
-                            Color(0xFFFF5A1F)
+                            AccentOrange
                         else
-                            Color(0xFFF3F5F8),
-                        contentColor = Color(0xFF111418)
+                            SurfaceLight,
+                        contentColor = TextPrimary
                     )
                 ) {
 
@@ -182,7 +189,7 @@ fun StationDetailsSheet(
                         .height(50.dp),
                     shape = RoundedCornerShape(16.dp),
                     colors = ButtonDefaults.buttonColors(
-                        containerColor = Color(0xFF2457FF),
+                        containerColor = PrimaryBlue,
                         contentColor = Color.White
                     )
                 ) {
@@ -199,7 +206,7 @@ fun StationDetailsSheet(
                     text = stringResource(
                         R.string.favorites_login_required
                     ),
-                    color = Color(0xFF68707C),
+                    color = TextSecondary,
                     fontSize = 12.sp
                 )
             }
@@ -225,7 +232,7 @@ fun StationDetailsSheet(
 
                 Text(
                     text = stringResource(R.string.map_station_automate),
-                    color = Color(0xFF2457FF),
+                    color = PrimaryBlue,
                     fontSize = 14.sp,
                     fontWeight = FontWeight.Medium
                 )
@@ -249,7 +256,7 @@ fun StationDetailsSheet(
                         text = service,
                         modifier = Modifier.padding(vertical = 4.dp),
                         fontSize = 14.sp,
-                        color = Color(0xFF68707C)
+                        color = TextSecondary
                     )
                 }
             }
@@ -259,7 +266,7 @@ fun StationDetailsSheet(
             Text(
                 text = stringResource(R.string.map_station_source),
                 fontSize = 12.sp,
-                color = Color(0xFF68707C)
+                color = TextSecondary
             )
         }
     }
@@ -285,9 +292,9 @@ private fun FuelPriceCard(
         modifier = modifier,
         shape = RoundedCornerShape(14.dp),
         color = if (selected)
-            Color(0xFF2457FF)
+            PrimaryBlue
         else
-            Color(0xFFF3F5F8)
+            SurfaceLight
     ) {
 
         Row(
@@ -306,7 +313,7 @@ private fun FuelPriceCard(
                 color = if (selected)
                     Color.White
                 else
-                    Color(0xFF68707C)
+                    TextSecondary
             )
 
             Text(
@@ -328,8 +335,8 @@ private fun FuelPriceCard(
                 fontSize = if (price != null) 18.sp else 13.sp,
                 color = when {
                     selected -> Color.White
-                    rupture -> Color(0xFFB34300)
-                    else -> Color(0xFF111418)
+                    rupture -> ErrorOrange
+                    else -> TextPrimary
                 }
             )
         }

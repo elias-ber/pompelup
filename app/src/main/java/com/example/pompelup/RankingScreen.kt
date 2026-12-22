@@ -23,6 +23,7 @@ import com.example.pompelup.viewmodel.BackendViewModel
 import com.example.pompelup.viewmodel.FavoritesViewModel
 import com.example.pompelup.viewmodel.MapViewModel
 import com.example.pompelup.viewmodel.RankingViewModel
+import com.example.pompelup.ui.theme.PrimaryBlue
 
 @Composable
 fun RankingScreen(
@@ -46,7 +47,7 @@ fun RankingScreen(
         TabRow(
             selectedTabIndex = state.selectedTab,
             containerColor = Color.White,
-            contentColor = Color(0xFF2457FF)
+            contentColor = PrimaryBlue
         ) {
 
             Tab(
@@ -128,7 +129,7 @@ fun RankingScreen(
                         )
                     },
                     colors = FilterChipDefaults.filterChipColors(
-                        selectedContainerColor = Color(0xFF2457FF),
+                        selectedContainerColor = PrimaryBlue,
                         selectedLabelColor = Color.White
                     )
                 )
@@ -144,7 +145,7 @@ fun RankingScreen(
                         )
                     },
                     colors = FilterChipDefaults.filterChipColors(
-                        selectedContainerColor = Color(0xFF2457FF),
+                        selectedContainerColor = PrimaryBlue,
                         selectedLabelColor = Color.White
                     )
                 )
@@ -292,7 +293,7 @@ private fun RankingStationRow(
     val price = fuel.getPrice(station)
 
     val rankColor = if (rank == 1)
-        Color(0xFF2457FF)
+        PrimaryBlue
     else
         MaterialTheme.colorScheme.onSurfaceVariant
 
@@ -355,7 +356,7 @@ private fun RankingStationRow(
             fontSize = 22.sp,
             fontWeight = FontWeight.Bold,
             color = if (rank == 1)
-                Color(0xFF2457FF)
+                PrimaryBlue
             else
                 MaterialTheme.colorScheme.onSurface
         )

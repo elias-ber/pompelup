@@ -19,6 +19,8 @@ import com.example.pompelup.model.Fuel
 import com.example.pompelup.model.Station
 import com.example.pompelup.viewmodel.BackendViewModel
 import com.example.pompelup.viewmodel.FavoritesViewModel
+import com.example.pompelup.ui.theme.AccentOrange
+import com.example.pompelup.ui.theme.PrimaryBlue
 
 @Composable
 fun FavoritesScreen(
@@ -273,7 +275,7 @@ private fun FavoriteStationCard(
                         stringResource(R.string.common_unavailable),
                     fontSize = 36.sp,
                     fontWeight = FontWeight.Bold,
-                    color = Color(0xFF2457FF)
+                    color = PrimaryBlue
                 )
 
                 if (price != null) {
@@ -367,7 +369,7 @@ fun FavoriteButton(
             fontSize = 26.sp,
             color = when {
                 !enabled -> Color.Gray
-                liked -> Color(0xFFFF5A1F)
+                liked -> AccentOrange
                 else -> MaterialTheme.colorScheme.onSurfaceVariant
             }
         )

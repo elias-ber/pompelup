@@ -14,6 +14,10 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.pompelup.ui.theme.AccentOrange
+import com.example.pompelup.ui.theme.MarkerText
+import com.example.pompelup.ui.theme.MarkerUnavailable
+import com.example.pompelup.ui.theme.PrimaryBlue
 
 @Composable
 fun StationMarker(
@@ -24,9 +28,9 @@ fun StationMarker(
 ) {
 
     val backgroundColor = when {
-        price == null -> Color(0xFF9298A0)
-        isCheap -> Color(0xFF2457FF)
-        else -> Color(0xFFFF5A1F)
+        price == null -> MarkerUnavailable
+        isCheap -> PrimaryBlue
+        else -> AccentOrange
     }
 
     if (price == null) {
@@ -61,7 +65,7 @@ fun StationMarker(
                 color = if (isCheap)
                     Color.White
                 else
-                    Color(0xFF171717),
+                    MarkerText,
                 fontSize = 13.sp,
                 fontWeight = FontWeight.Bold
             )

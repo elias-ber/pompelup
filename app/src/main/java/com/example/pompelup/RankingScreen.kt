@@ -19,6 +19,7 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.pompelup.model.Fuel
 import com.example.pompelup.model.Station
+import com.example.pompelup.viewmodel.AddressViewModel
 import com.example.pompelup.viewmodel.BackendViewModel
 import com.example.pompelup.viewmodel.FavoritesViewModel
 import com.example.pompelup.viewmodel.MapViewModel
@@ -29,10 +30,12 @@ import com.example.pompelup.ui.theme.PrimaryBlue
 fun RankingScreen(
     rankingViewModel: RankingViewModel,
     mapViewModel: MapViewModel,
+    addressViewModel: AddressViewModel,
     backendViewModel: BackendViewModel,
     favoritesViewModel: FavoritesViewModel,
     onStationSelected: (Station) -> Unit,
-    onAuthRequested: (AuthDestination) -> Unit
+    onLoginClick: () -> Unit,
+    onSignInClick: () -> Unit
 ) {
 
     val state by rankingViewModel.uiState.collectAsStateWithLifecycle()
@@ -246,6 +249,7 @@ fun RankingScreen(
             }
 
             AddressSearchBar(
+                addressViewModel = addressViewModel,
                 onAddressSelected = { position ->
                     mapViewModel.searchAround(position)
                 },
@@ -266,12 +270,8 @@ fun RankingScreen(
                 backendViewModel = backendViewModel,
                 favoritesViewModel = favoritesViewModel,
                 onStationSelected = onStationSelected,
-                onLoginClick = {
-                    onAuthRequested(AuthDestination.LOGIN)
-                },
-                onSignInClick = {
-                    onAuthRequested(AuthDestination.SIGN_IN)
-                },
+                onLoginClick = onLoginClick,
+                onSignInClick = onSignInClick,
                 modifier = Modifier.weight(1f)
             )
         }

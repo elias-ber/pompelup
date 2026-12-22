@@ -20,6 +20,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.example.pompelup.viewmodel.AddressViewModel
+import com.example.pompelup.viewmodel.BackendViewModel
 import com.example.pompelup.viewmodel.MapUiState
 import com.example.pompelup.viewmodel.MapViewModel
 import org.maplibre.spatialk.geojson.Position
@@ -39,7 +41,9 @@ import com.example.pompelup.ui.theme.TextSecondary
 
 @Composable
 fun MapScreen(
-    mapViewModel: MapViewModel
+    mapViewModel: MapViewModel,
+    addressViewModel: AddressViewModel,
+    backendViewModel: BackendViewModel
 ) {
 
     val context = LocalContext.current
@@ -323,6 +327,7 @@ fun MapScreen(
                 Spacer(Modifier.height(12.dp))
             }
             AddressSearchBar(
+                addressViewModel = addressViewModel,
                 onAddressSelected = { position ->
                     mapViewModel.searchAround(position)
                 }
@@ -345,7 +350,8 @@ fun MapScreen(
             },
             onRouteClick = {
                 mapViewModel.loadRoute(station)
-            }
+            },
+            backendViewModel = backendViewModel
         )
     }
 }

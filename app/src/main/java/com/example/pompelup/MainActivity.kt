@@ -10,6 +10,7 @@ import com.example.pompelup.data.AuthRepository
 import com.example.pompelup.data.StationRepository
 import com.example.pompelup.data.UserRepository
 import com.example.pompelup.ui.theme.PompelupTheme
+import com.example.pompelup.viewmodel.AddressViewModel
 import com.example.pompelup.viewmodel.BackendViewModel
 import com.example.pompelup.viewmodel.FavoritesViewModel
 import com.example.pompelup.viewmodel.LoginViewModel
@@ -50,6 +51,9 @@ class MainActivity : ComponentActivity() {
                     factory = MapViewModel.factory(stationRepository)
                 )
 
+                // Partagé : la même recherche est affichée sur la Carte et le Classement
+                val addressViewModel: AddressViewModel = viewModel()
+
                 val backendViewModel: BackendViewModel = viewModel(
                     factory = BackendViewModel.factory(
                         authRepository,
@@ -85,6 +89,7 @@ class MainActivity : ComponentActivity() {
 
                 MainScreen(
                     mapViewModel = mapViewModel,
+                    addressViewModel = addressViewModel,
                     backendViewModel = backendViewModel,
                     favoritesViewModel = favoritesViewModel,
                     rankingViewModel = rankingViewModel,

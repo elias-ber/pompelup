@@ -1,6 +1,5 @@
 package com.example.pompelup
 
-import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -9,7 +8,6 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -23,12 +21,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.pompelup.ui.theme.PrimaryBlue
-
-// Écran d'authentification affiché dans l'onglet Profil
-enum class AuthDestination {
-    LOGIN,
-    SIGN_IN
-}
 
 /**
  * Message + boutons Connexion / Inscription, affiché quand l'utilisateur

@@ -15,7 +15,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.pompelup.model.Address
 import com.example.pompelup.viewmodel.AddressViewModel
 import org.maplibre.spatialk.geojson.Position
@@ -27,9 +26,9 @@ import com.example.pompelup.ui.theme.TextSecondary
 
 @Composable
 fun AddressSearchBar(
+    addressViewModel: AddressViewModel,
     onAddressSelected: (Position) -> Unit,
-    modifier: Modifier = Modifier,
-    addressViewModel: AddressViewModel = viewModel()
+    modifier: Modifier = Modifier
 ) {
 
     val state by addressViewModel.uiState

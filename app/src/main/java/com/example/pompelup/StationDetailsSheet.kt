@@ -15,7 +15,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.pompelup.model.Fuel
 import com.example.pompelup.model.Station
 import com.example.pompelup.viewmodel.BackendViewModel
@@ -35,7 +34,7 @@ fun StationDetailsSheet(
     rank: Int?,
     onDismiss: () -> Unit,
     onRouteClick: () -> Unit,
-    backendViewModel: BackendViewModel = viewModel()
+    backendViewModel: BackendViewModel
 ) {
 
     val backendState by backendViewModel.uiState

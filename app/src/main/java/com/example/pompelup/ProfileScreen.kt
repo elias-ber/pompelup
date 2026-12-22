@@ -20,39 +20,22 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.pompelup.model.User
 import com.example.pompelup.viewmodel.BackendViewModel
-import com.example.pompelup.viewmodel.LoginViewModel
 import com.example.pompelup.viewmodel.ProfileUiState
 import com.example.pompelup.viewmodel.ProfileViewModel
-import com.example.pompelup.viewmodel.SignInViewModel
 import com.example.pompelup.ui.theme.PrimaryBlue
 import com.example.pompelup.ui.theme.SuccessGreen
 
 @Composable
 fun ProfileScreen(
     profileViewModel: ProfileViewModel,
-    loginViewModel: LoginViewModel,
-    signInViewModel: SignInViewModel,
     backendViewModel: BackendViewModel,
-    authDestination: AuthDestination?,
-    onAuthDestinationChange: (AuthDestination?) -> Unit,
+    onLoginClick: () -> Unit,
+    onSignInClick: () -> Unit,
     withLocalNetwork: (action: () -> Unit) -> Unit
 ) {
 
     val state by profileViewModel.uiState
         .collectAsStateWithLifecycle()
-
-    val loginState by loginViewModel.uiState
-        .collectAsStateWithLifecycle()
-
-    val signInState by signInViewModel.uiState
-        .collectAsStateWithLifecycle()
-
-    fun navigate(destination: AuthDestination?) {
-        backendViewModel.clearError()
-        loginViewModel.clearForm()
-        signInViewModel.clearForm()
-        onAuthDestinationChange(destination)
-    }
 
     val user = state.user
 
@@ -63,41 +46,6 @@ fun ProfileScreen(
             state = state,
             profileViewModel = profileViewModel,
             backendViewModel = backendViewModel
-        )
-
-        authDestination == AuthDestination.LOGIN -> LoginScreen(
-            state = loginState,
-            onMailChange = loginViewModel::updateMail,
-            onPasswordChange = loginViewModel::updatePassword,
-            onLogin = {
-                withLocalNetwork {
-                    backendViewModel.login(
-                        loginState.mail.trim(),
-                        loginState.password
-                    )
-                }
-            },
-            onGoToSignIn = { navigate(AuthDestination.SIGN_IN) },
-            onBack = { navigate(null) }
-        )
-
-        authDestination == AuthDestination.SIGN_IN -> SignInScreen(
-            state = signInState,
-            onUsernameChange = signInViewModel::updateUsername,
-            onMailChange = signInViewModel::updateMail,
-            onPasswordChange = signInViewModel::updatePassword,
-            onConfirmationChange = signInViewModel::updateConfirmation,
-            onSignIn = {
-                withLocalNetwork {
-                    backendViewModel.register(
-                        signInState.username.trim(),
-                        signInState.mail.trim(),
-                        signInState.password
-                    )
-                }
-            },
-            onGoToLogin = { navigate(AuthDestination.LOGIN) },
-            onBack = { navigate(null) }
         )
 
         // Session d'un lancement précédent en cours de rechargement
@@ -143,8 +91,8 @@ fun ProfileScreen(
                 AuthRequiredPrompt(
                     title = stringResource(R.string.profile_title),
                     message = stringResource(R.string.profile_login_required),
-                    onLoginClick = { navigate(AuthDestination.LOGIN) },
-                    onSignInClick = { navigate(AuthDestination.SIGN_IN) }
+                    onLoginClick = onLoginClick,
+                    onSignInClick = onSignInClick
                 )
             }
         }

@@ -6,7 +6,6 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -15,9 +14,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.pompelup.viewmodel.AddressViewModel
@@ -35,9 +32,6 @@ import org.maplibre.compose.overlay.MapOverlay
 import org.maplibre.compose.overlay.include
 import org.maplibre.compose.style.BaseStyle
 import kotlin.math.roundToInt
-import com.example.pompelup.ui.theme.ErrorOrange
-import com.example.pompelup.ui.theme.PrimaryBlue
-import com.example.pompelup.ui.theme.TextSecondary
 
 @Composable
 fun MapScreen(
@@ -215,13 +209,11 @@ fun MapScreen(
             FloatingActionButton(
                 onClick = {
                     requestLocation()
-                },
-                containerColor = Color.White
+                }
             ) {
 
                 Text(
-                    text = stringResource(R.string.map_gps),
-                    color = PrimaryBlue
+                    text = stringResource(R.string.map_gps)
                 )
             }
 
@@ -241,8 +233,7 @@ fun MapScreen(
 
                 Surface(
                     modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(18.dp),
-                    color = Color.White,
+                    shape = MaterialTheme.shapes.large,
                     shadowElevation = 4.dp
                 ) {
 
@@ -262,8 +253,7 @@ fun MapScreen(
                                     Text(
                                         text = stringResource(
                                             R.string.map_route_loading
-                                        ),
-                                        color = Color.Black
+                                        )
                                     )
                                 }
 
@@ -273,7 +263,7 @@ fun MapScreen(
                                         text = stringResource(
                                             R.string.map_route_error
                                         ),
-                                        color = ErrorOrange
+                                        color = MaterialTheme.colorScheme.error
                                     )
                                 }
 
@@ -291,9 +281,8 @@ fun MapScreen(
                                                 R.string.map_route_duration,
                                                 minutes
                                             ),
-                                            fontSize = 26.sp,
-                                            fontWeight = FontWeight.Bold,
-                                            color = PrimaryBlue
+                                            style = MaterialTheme.typography.headlineMedium,
+                                            color = MaterialTheme.colorScheme.primary
                                         )
 
                                         Text(
@@ -301,7 +290,7 @@ fun MapScreen(
                                                 R.string.map_route_distance,
                                                 route.distance / 1000
                                             ),
-                                            color = TextSecondary
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant
                                         )
                                     }
                                 }
@@ -317,8 +306,7 @@ fun MapScreen(
                             Text(
                                 text = stringResource(
                                     R.string.common_close
-                                ),
-                                color = PrimaryBlue
+                                )
                             )
                         }
                     }
@@ -403,8 +391,7 @@ private fun StatusCard(
         modifier = Modifier
             .fillMaxWidth()
             .padding(bottom = 12.dp),
-        shape = RoundedCornerShape(18.dp),
-        color = Color.White,
+        shape = MaterialTheme.shapes.large,
         shadowElevation = 4.dp
     ) {
 
@@ -417,7 +404,6 @@ private fun StatusCard(
             if (loading) {
                 CircularProgressIndicator(
                     modifier = Modifier.size(20.dp),
-                    color = PrimaryBlue,
                     strokeWidth = 2.dp
                 )
             }
@@ -425,14 +411,13 @@ private fun StatusCard(
             Text(
                 text = message,
                 modifier = Modifier.weight(1f),
-                color = if (onRetry != null) ErrorOrange else Color.Black
+                color = if (onRetry != null) MaterialTheme.colorScheme.error else Color.Unspecified
             )
 
             if (onRetry != null) {
                 TextButton(onClick = onRetry) {
                     Text(
-                        text = stringResource(R.string.common_retry),
-                        color = PrimaryBlue
+                        text = stringResource(R.string.common_retry)
                     )
                 }
             }
@@ -453,8 +438,7 @@ private fun CompassButton(
             mapState.setCameraPosition(
                 mapState.cameraPosition.copy(bearing = 0.0, pitch = 0.0)
             )
-        },
-        containerColor = Color.White
+        }
     ) {
 
         //Image fournit par MapLibre

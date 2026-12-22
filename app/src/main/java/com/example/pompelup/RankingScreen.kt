@@ -8,14 +8,11 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.pompelup.model.Fuel
 import com.example.pompelup.model.Station
@@ -24,7 +21,6 @@ import com.example.pompelup.viewmodel.BackendViewModel
 import com.example.pompelup.viewmodel.FavoritesViewModel
 import com.example.pompelup.viewmodel.MapViewModel
 import com.example.pompelup.viewmodel.RankingViewModel
-import com.example.pompelup.ui.theme.PrimaryBlue
 
 @Composable
 fun RankingScreen(
@@ -47,10 +43,8 @@ fun RankingScreen(
             .imePadding()
     ) {
 
-        TabRow(
-            selectedTabIndex = state.selectedTab,
-            containerColor = Color.White,
-            contentColor = PrimaryBlue
+        PrimaryTabRow(
+            selectedTabIndex = state.selectedTab
         ) {
 
             Tab(
@@ -90,8 +84,7 @@ fun RankingScreen(
                             R.string.ranking_title_nearest,
                         stringResource(state.selectedFuel.labelRes)
                     ),
-                    fontSize = 26.sp,
-                    fontWeight = FontWeight.Bold
+                    style = MaterialTheme.typography.headlineMedium
                 )
 
                 Spacer(Modifier.height(4.dp))
@@ -102,7 +95,7 @@ fun RankingScreen(
                         state.stations.size,
                         state.stations.size
                     ),
-                    fontSize = 14.sp,
+                    style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
@@ -130,11 +123,7 @@ fun RankingScreen(
                         Text(
                             stringResource(R.string.ranking_sort_price)
                         )
-                    },
-                    colors = FilterChipDefaults.filterChipColors(
-                        selectedContainerColor = PrimaryBlue,
-                        selectedLabelColor = Color.White
-                    )
+                    }
                 )
 
                 FilterChip(
@@ -146,11 +135,7 @@ fun RankingScreen(
                         Text(
                             stringResource(R.string.ranking_sort_distance)
                         )
-                    },
-                    colors = FilterChipDefaults.filterChipColors(
-                        selectedContainerColor = PrimaryBlue,
-                        selectedLabelColor = Color.White
-                    )
+                    }
                 )
             }
 
@@ -160,7 +145,7 @@ fun RankingScreen(
                     text = state.favoriteError.orEmpty(),
                     modifier = Modifier.padding(horizontal = 16.dp),
                     color = MaterialTheme.colorScheme.error,
-                    fontSize = 13.sp
+                    style = MaterialTheme.typography.bodyMedium
                 )
             }
 
@@ -175,9 +160,7 @@ fun RankingScreen(
 
                     when {
 
-                        state.loading -> CircularProgressIndicator(
-                            color = PrimaryBlue
-                        )
+                        state.loading -> CircularProgressIndicator()
 
                         state.error -> Column(
                             horizontalAlignment = Alignment.CenterHorizontally
@@ -293,7 +276,7 @@ private fun RankingStationRow(
     val price = fuel.getPrice(station)
 
     val rankColor = if (rank == 1)
-        PrimaryBlue
+        MaterialTheme.colorScheme.primary
     else
         MaterialTheme.colorScheme.onSurfaceVariant
 
@@ -315,8 +298,7 @@ private fun RankingStationRow(
             ),
             modifier = Modifier.width(24.dp),
             color = rankColor,
-            fontWeight = FontWeight.Bold,
-            fontSize = 14.sp
+            style = MaterialTheme.typography.labelLarge
         )
 
         Column(
@@ -327,8 +309,7 @@ private fun RankingStationRow(
                 text = station.adresse ?: stringResource(
                     R.string.map_station_default_name
                 ),
-                fontWeight = FontWeight.SemiBold,
-                fontSize = 16.sp,
+                style = MaterialTheme.typography.titleMedium,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
@@ -342,7 +323,7 @@ private fun RankingStationRow(
                         R.string.ranking_distance,
                         distance
                     ),
-                    fontSize = 13.sp,
+                    style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
@@ -353,10 +334,9 @@ private fun RankingStationRow(
                 stringResource(R.string.fuel_price_format, price)
             else
                 stringResource(R.string.common_unavailable),
-            fontSize = 22.sp,
-            fontWeight = FontWeight.Bold,
+            style = MaterialTheme.typography.titleLarge,
             color = if (rank == 1)
-                PrimaryBlue
+                MaterialTheme.colorScheme.primary
             else
                 MaterialTheme.colorScheme.onSurface
         )

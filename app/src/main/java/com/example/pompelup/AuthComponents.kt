@@ -2,7 +2,6 @@ package com.example.pompelup
 
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
@@ -10,17 +9,13 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
-import com.example.pompelup.ui.theme.PrimaryBlue
 
 /**
  * Message + boutons Connexion / Inscription, affiché quand l'utilisateur
@@ -47,8 +42,7 @@ fun AuthRequiredPrompt(
 
             Text(
                 text = title,
-                fontSize = 26.sp,
-                fontWeight = FontWeight.Bold,
+                style = MaterialTheme.typography.headlineMedium,
                 textAlign = TextAlign.Center
             )
         }
@@ -66,14 +60,10 @@ fun AuthRequiredPrompt(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(52.dp),
-            shape = RoundedCornerShape(18.dp),
-            colors = ButtonDefaults.buttonColors(
-                containerColor = PrimaryBlue
-            )
+            shape = MaterialTheme.shapes.large
         ) {
             Text(
-                text = stringResource(R.string.auth_login),
-                fontWeight = FontWeight.SemiBold
+                text = stringResource(R.string.auth_login)
             )
         }
 
@@ -82,12 +72,11 @@ fun AuthRequiredPrompt(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(52.dp),
-            shape = RoundedCornerShape(18.dp)
+            shape = MaterialTheme.shapes.large
         ) {
             Text(
                 text = stringResource(R.string.auth_sign_in),
-                color = PrimaryBlue,
-                fontWeight = FontWeight.SemiBold
+                color = MaterialTheme.colorScheme.primary
             )
         }
     }
@@ -117,21 +106,19 @@ internal fun AuthForm(
             contentPadding = PaddingValues(0.dp)
         ) {
             Text(
-                text = stringResource(R.string.common_back),
-                color = PrimaryBlue
+                text = stringResource(R.string.common_back)
             )
         }
 
         Text(
             text = title,
-            fontSize = 26.sp,
-            fontWeight = FontWeight.Bold
+            style = MaterialTheme.typography.headlineMedium
         )
 
         Text(
             text = subtitle,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
-            fontSize = 14.sp
+            style = MaterialTheme.typography.bodyMedium
         )
 
         Spacer(Modifier.height(4.dp))
@@ -149,15 +136,14 @@ internal fun ErrorBanner(message: String) {
 
     Surface(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(14.dp),
+        shape = MaterialTheme.shapes.extraSmall,
         color = MaterialTheme.colorScheme.errorContainer
     ) {
 
         Text(
             text = message,
             modifier = Modifier.padding(12.dp),
-            color = MaterialTheme.colorScheme.onErrorContainer,
-            fontSize = 14.sp
+            style = MaterialTheme.typography.bodyMedium
         )
     }
 }
@@ -185,7 +171,6 @@ internal fun AuthTextField(
         singleLine = true,
         isError = isError,
         supportingText = supportingText?.let { { Text(it) } },
-        shape = RoundedCornerShape(14.dp),
         visualTransformation = if (isPassword)
             PasswordVisualTransformation()
         else
@@ -197,11 +182,6 @@ internal fun AuthTextField(
         keyboardActions = KeyboardActions(
             onNext = { focusManager.moveFocus(androidx.compose.ui.focus.FocusDirection.Down) },
             onDone = { onDone() }
-        ),
-        colors = OutlinedTextFieldDefaults.colors(
-            focusedBorderColor = PrimaryBlue,
-            focusedLabelColor = PrimaryBlue,
-            cursorColor = PrimaryBlue
         )
     )
 }
@@ -221,22 +201,18 @@ internal fun AuthSubmitButton(
         modifier = modifier
             .fillMaxWidth()
             .height(52.dp),
-        shape = RoundedCornerShape(18.dp),
-        colors = ButtonDefaults.buttonColors(
-            containerColor = PrimaryBlue
-        )
+        shape = MaterialTheme.shapes.large
     ) {
 
         if (loading) {
             CircularProgressIndicator(
                 modifier = Modifier.size(22.dp),
-                color = Color.White,
+                color = MaterialTheme.colorScheme.onPrimary,
                 strokeWidth = 2.dp
             )
         } else {
             Text(
-                text = text,
-                fontWeight = FontWeight.SemiBold
+                text = text
             )
         }
     }
@@ -258,14 +234,12 @@ internal fun AuthSwitchLink(
         Text(
             text = question,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
-            fontSize = 14.sp
+            style = MaterialTheme.typography.bodyMedium
         )
 
         TextButton(onClick = onClick) {
             Text(
-                text = action,
-                color = PrimaryBlue,
-                fontWeight = FontWeight.SemiBold
+                text = action
             )
         }
     }

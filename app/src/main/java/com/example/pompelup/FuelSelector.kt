@@ -4,18 +4,14 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.example.pompelup.model.Fuel
-import com.example.pompelup.ui.theme.PrimaryBlue
-import com.example.pompelup.ui.theme.TextPrimary
 
 @Composable
 fun FuelSelector(
@@ -43,9 +39,9 @@ fun FuelSelector(
                 },
                 shape = RoundedCornerShape(50),
                 color = if (selected)
-                    PrimaryBlue
+                    MaterialTheme.colorScheme.primary
                 else
-                    Color.White,
+                    MaterialTheme.colorScheme.surface,
                 shadowElevation = 4.dp
             ) {
 
@@ -55,12 +51,7 @@ fun FuelSelector(
                         horizontal = 16.dp,
                         vertical = 10.dp
                     ),
-                    color = if (selected)
-                        Color.White
-                    else
-                        TextPrimary,
-                    fontWeight = FontWeight.SemiBold,
-                    fontSize = 14.sp
+                    style = MaterialTheme.typography.labelLarge
                 )
             }
         }

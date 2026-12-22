@@ -2,7 +2,6 @@ package com.example.pompelup
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.*
@@ -18,11 +17,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.pompelup.model.Address
 import com.example.pompelup.viewmodel.AddressViewModel
 import org.maplibre.spatialk.geojson.Position
-import com.example.pompelup.ui.theme.DividerGray
-import com.example.pompelup.ui.theme.ErrorOrange
-import com.example.pompelup.ui.theme.PrimaryBlue
-import com.example.pompelup.ui.theme.TextPrimary
-import com.example.pompelup.ui.theme.TextSecondary
 
 @Composable
 fun AddressSearchBar(
@@ -62,8 +56,7 @@ fun AddressSearchBar(
 
             Surface(
                 modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(18.dp),
-                color = Color.White,
+                shape = MaterialTheme.shapes.large,
                 shadowElevation = 4.dp
             ) {
 
@@ -78,13 +71,10 @@ fun AddressSearchBar(
                                 .clickable {
                                     selectAddress(address)
                                 }
-                                .padding(14.dp),
-                            color = TextPrimary
+                                .padding(14.dp)
                         )
 
-                        HorizontalDivider(
-                            color = DividerGray
-                        )
+                        HorizontalDivider()
                     }
                 }
             }
@@ -95,8 +85,7 @@ fun AddressSearchBar(
         if (state.error || state.noResult) {
 
             Surface(
-                shape = RoundedCornerShape(12.dp),
-                color = Color.White
+                shape = MaterialTheme.shapes.extraSmall
             ) {
 
                 Text(
@@ -108,9 +97,9 @@ fun AddressSearchBar(
                     ),
                     modifier = Modifier.padding(12.dp),
                     color = if (state.error)
-                        ErrorOrange
+                        MaterialTheme.colorScheme.error
                     else
-                        TextSecondary
+                        MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
 
@@ -118,8 +107,7 @@ fun AddressSearchBar(
         }
 
         Surface(
-            shape = RoundedCornerShape(18.dp),
-            color = Color.White,
+            shape = MaterialTheme.shapes.large,
             shadowElevation = 6.dp
         ) {
 
@@ -141,7 +129,6 @@ fun AddressSearchBar(
                     {
                         CircularProgressIndicator(
                             modifier = Modifier.size(20.dp),
-                            color = PrimaryBlue,
                             strokeWidth = 2.dp
                         )
                     }
@@ -174,13 +161,8 @@ fun AddressSearchBar(
                     }
                 ),
                 colors = TextFieldDefaults.colors(
-                    focusedContainerColor = Color.White,
-                    unfocusedContainerColor = Color.White,
-                    focusedTextColor = TextPrimary,
-                    unfocusedTextColor = TextPrimary,
                     focusedIndicatorColor = Color.Transparent,
-                    unfocusedIndicatorColor = Color.Transparent,
-                    cursorColor = PrimaryBlue
+                    unfocusedIndicatorColor = Color.Transparent
                 )
             )
         }

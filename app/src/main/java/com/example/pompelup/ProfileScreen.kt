@@ -4,25 +4,20 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.pompelup.model.User
 import com.example.pompelup.viewmodel.BackendViewModel
 import com.example.pompelup.viewmodel.ProfileUiState
 import com.example.pompelup.viewmodel.ProfileViewModel
-import com.example.pompelup.ui.theme.PrimaryBlue
 import com.example.pompelup.ui.theme.SuccessGreen
 
 @Composable
@@ -53,7 +48,7 @@ fun ProfileScreen(
             modifier = Modifier.fillMaxSize(),
             contentAlignment = Alignment.Center
         ) {
-            CircularProgressIndicator(color = PrimaryBlue)
+            CircularProgressIndicator()
         }
 
         else -> Box(
@@ -81,8 +76,7 @@ fun ProfileScreen(
                             modifier = Modifier.align(Alignment.CenterHorizontally)
                         ) {
                             Text(
-                                text = stringResource(R.string.common_retry),
-                                color = PrimaryBlue
+                                text = stringResource(R.string.common_retry)
                             )
                         }
                     }
@@ -119,8 +113,7 @@ private fun ProfileContent(
 
         Text(
             text = stringResource(R.string.profile_title),
-            fontSize = 26.sp,
-            fontWeight = FontWeight.Bold
+            style = MaterialTheme.typography.headlineMedium
         )
 
         ProfileHeader(user)
@@ -172,12 +165,11 @@ private fun ProfileContent(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(52.dp),
-            shape = RoundedCornerShape(18.dp)
+            shape = MaterialTheme.shapes.large
         ) {
             Text(
                 text = stringResource(R.string.profile_logout),
-                color = PrimaryBlue,
-                fontWeight = FontWeight.SemiBold
+                color = MaterialTheme.colorScheme.primary
             )
         }
 
@@ -234,14 +226,13 @@ private fun ProfileHeader(user: User) {
             Box(
                 modifier = Modifier
                     .size(64.dp)
-                    .background(PrimaryBlue, CircleShape),
+                    .background(MaterialTheme.colorScheme.primary, CircleShape),
                 contentAlignment = Alignment.Center
             ) {
                 Text(
                     text = user.username.take(1).uppercase(),
-                    color = Color.White,
-                    fontSize = 28.sp,
-                    fontWeight = FontWeight.Bold
+                    color = MaterialTheme.colorScheme.onPrimary,
+                    style = MaterialTheme.typography.headlineLarge
                 )
             }
 
@@ -249,21 +240,20 @@ private fun ProfileHeader(user: User) {
 
                 Text(
                     text = user.username,
-                    fontSize = 20.sp,
-                    fontWeight = FontWeight.Bold
+                    style = MaterialTheme.typography.titleLarge
                 )
 
                 Text(
                     text = user.mail,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    fontSize = 14.sp
+                    style = MaterialTheme.typography.bodyMedium
                 )
 
                 formatDate(user.createdAt)?.let { date ->
                     Text(
                         text = stringResource(R.string.profile_member_since, date),
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        fontSize = 13.sp
+                        style = MaterialTheme.typography.bodyMedium
                     )
                 }
             }
@@ -282,15 +272,14 @@ private fun ProfileStat(
 
         Text(
             text = value.toString(),
-            fontSize = 28.sp,
-            fontWeight = FontWeight.Bold,
-            color = PrimaryBlue
+            style = MaterialTheme.typography.headlineLarge,
+            color = MaterialTheme.colorScheme.primary
         )
 
         Text(
             text = label,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
-            fontSize = 14.sp
+            style = MaterialTheme.typography.bodyMedium
         )
     }
 }
@@ -361,7 +350,7 @@ private fun PasswordSection(
             Text(
                 text = stringResource(R.string.profile_password_updated),
                 color = SuccessGreen,
-                fontSize = 14.sp
+                style = MaterialTheme.typography.bodyMedium
             )
         }
 
@@ -378,11 +367,9 @@ private fun PasswordSection(
 
 @Composable
 private fun SectionTitle(text: String) {
-
     Text(
         text = text,
-        fontWeight = FontWeight.SemiBold,
-        fontSize = 16.sp,
+        style = MaterialTheme.typography.titleMedium,
         modifier = Modifier.padding(bottom = 4.dp)
     )
 }
@@ -395,10 +382,6 @@ private fun ProfileCard(
 
     Card(
         modifier = modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(22.dp),
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surface
-        ),
         elevation = CardDefaults.cardElevation(
             defaultElevation = 2.dp
         )

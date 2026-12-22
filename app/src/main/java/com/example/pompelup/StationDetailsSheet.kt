@@ -9,22 +9,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.pompelup.model.Fuel
 import com.example.pompelup.model.Station
 import com.example.pompelup.viewmodel.BackendViewModel
-import com.example.pompelup.ui.theme.AccentOrange
-import com.example.pompelup.ui.theme.ErrorOrange
-import com.example.pompelup.ui.theme.PrimaryBlue
-import com.example.pompelup.ui.theme.PrimaryBlueLight
-import com.example.pompelup.ui.theme.SurfaceLight
-import com.example.pompelup.ui.theme.TextPrimary
-import com.example.pompelup.ui.theme.TextSecondary
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -45,13 +35,7 @@ fun StationDetailsSheet(
     val fuelLabel = stringResource(selectedFuel.labelRes)
 
     ModalBottomSheet(
-        onDismissRequest = onDismiss,
-        containerColor = Color.White,
-        contentColor = TextPrimary,
-        shape = RoundedCornerShape(
-            topStart = 26.dp,
-            topEnd = 26.dp
-        )
+        onDismissRequest = onDismiss
     ) {
 
         Column(
@@ -66,15 +50,14 @@ fun StationDetailsSheet(
                 text = station.adresse ?: stringResource(
                     R.string.map_station_default_name
                 ),
-                fontSize = 22.sp,
-                fontWeight = FontWeight.Bold
+                style = MaterialTheme.typography.titleLarge
             )
 
             Text(
                 text = "${station.cp.orEmpty()} " +
                         station.ville.orEmpty(),
-                fontSize = 14.sp,
-                color = TextSecondary
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
             )
 
             Spacer(Modifier.height(12.dp))
@@ -83,7 +66,7 @@ fun StationDetailsSheet(
 
                 Surface(
                     shape = RoundedCornerShape(50),
-                    color = PrimaryBlueLight
+                    color = MaterialTheme.colorScheme.primaryContainer
                 ) {
 
                     Text(
@@ -103,9 +86,7 @@ fun StationDetailsSheet(
                             horizontal = 12.dp,
                             vertical = 6.dp
                         ),
-                        color = PrimaryBlue,
-                        fontSize = 12.sp,
-                        fontWeight = FontWeight.SemiBold
+                        style = MaterialTheme.typography.labelMedium
                     )
                 }
 
@@ -149,13 +130,13 @@ fun StationDetailsSheet(
                     modifier = Modifier
                         .weight(1f)
                         .height(50.dp),
-                    shape = RoundedCornerShape(16.dp),
+                    shape = MaterialTheme.shapes.large,
                     colors = ButtonDefaults.buttonColors(
                         containerColor = if (liked)
-                            AccentOrange
+                            MaterialTheme.colorScheme.tertiary
                         else
-                            SurfaceLight,
-                        contentColor = TextPrimary
+                            MaterialTheme.colorScheme.surfaceVariant,
+                        contentColor = MaterialTheme.colorScheme.onSurface
                     )
                 ) {
 
@@ -166,7 +147,7 @@ fun StationDetailsSheet(
                             else
                                 R.string.favorites_heart_empty
                         ),
-                        fontSize = 20.sp
+                        style = MaterialTheme.typography.titleLarge
                     )
 
                     Spacer(Modifier.width(6.dp))
@@ -186,11 +167,7 @@ fun StationDetailsSheet(
                     modifier = Modifier
                         .weight(1f)
                         .height(50.dp),
-                    shape = RoundedCornerShape(16.dp),
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = PrimaryBlue,
-                        contentColor = Color.White
-                    )
+                    shape = MaterialTheme.shapes.large
                 ) {
 
                     Text(stringResource(R.string.map_route))
@@ -205,8 +182,8 @@ fun StationDetailsSheet(
                     text = stringResource(
                         R.string.favorites_login_required
                     ),
-                    color = TextSecondary,
-                    fontSize = 12.sp
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = MaterialTheme.typography.bodySmall
                 )
             }
 
@@ -217,7 +194,7 @@ fun StationDetailsSheet(
                 Text(
                     text = backendState.error.orEmpty(),
                     color = MaterialTheme.colorScheme.error,
-                    fontSize = 12.sp
+                    style = MaterialTheme.typography.bodySmall
                 )
             }
 
@@ -231,9 +208,8 @@ fun StationDetailsSheet(
 
                 Text(
                     text = stringResource(R.string.map_station_automate),
-                    color = PrimaryBlue,
-                    fontSize = 14.sp,
-                    fontWeight = FontWeight.Medium
+                    color = MaterialTheme.colorScheme.primary,
+                    style = MaterialTheme.typography.labelLarge
                 )
             }
 
@@ -243,8 +219,7 @@ fun StationDetailsSheet(
 
                 Text(
                     text = stringResource(R.string.map_station_services),
-                    fontSize = 16.sp,
-                    fontWeight = FontWeight.Bold
+                    style = MaterialTheme.typography.titleMedium
                 )
 
                 Spacer(Modifier.height(8.dp))
@@ -254,8 +229,8 @@ fun StationDetailsSheet(
                     Text(
                         text = service,
                         modifier = Modifier.padding(vertical = 4.dp),
-                        fontSize = 14.sp,
-                        color = TextSecondary
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
             }
@@ -264,8 +239,8 @@ fun StationDetailsSheet(
 
             Text(
                 text = stringResource(R.string.map_station_source),
-                fontSize = 12.sp,
-                color = TextSecondary
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
     }
@@ -289,11 +264,11 @@ private fun FuelPriceCard(
 
     Surface(
         modifier = modifier,
-        shape = RoundedCornerShape(14.dp),
+        shape = MaterialTheme.shapes.extraSmall,
         color = if (selected)
-            PrimaryBlue
+            MaterialTheme.colorScheme.primary
         else
-            SurfaceLight
+            MaterialTheme.colorScheme.surfaceVariant
     ) {
 
         Row(
@@ -307,12 +282,7 @@ private fun FuelPriceCard(
 
             Text(
                 text = stringResource(fuel.labelRes),
-                fontSize = 12.sp,
-                fontWeight = FontWeight.Medium,
-                color = if (selected)
-                    Color.White
-                else
-                    TextSecondary
+                style = MaterialTheme.typography.labelMedium
             )
 
             Text(
@@ -330,12 +300,14 @@ private fun FuelPriceCard(
                         price
                     )
                 },
-                fontWeight = FontWeight.Bold,
-                fontSize = if (price != null) 18.sp else 13.sp,
+                style = if (price != null)
+                    MaterialTheme.typography.titleMedium
+                else
+                    MaterialTheme.typography.labelLarge,
                 color = when {
-                    selected -> Color.White
-                    rupture -> ErrorOrange
-                    else -> TextPrimary
+                    selected -> MaterialTheme.colorScheme.onPrimary
+                    rupture -> MaterialTheme.colorScheme.error
+                    else -> MaterialTheme.colorScheme.onSurface
                 }
             )
         }

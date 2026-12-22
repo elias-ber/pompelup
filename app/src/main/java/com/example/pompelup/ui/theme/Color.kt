@@ -23,5 +23,4 @@ val SuccessGreen = Color(0xFF1E8E3E)
 
 // Carte
 val MarkerUnavailable = Color(0xFF9298A0)
-val MarkerText = Color(0xFF171717)
 val UserLocationBlue = Color(0xFF4285F4)

@@ -3,7 +3,6 @@ package com.example.pompelup
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -11,16 +10,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.pompelup.model.Fuel
 import com.example.pompelup.model.Station
 import com.example.pompelup.viewmodel.BackendViewModel
 import com.example.pompelup.viewmodel.FavoritesViewModel
-import com.example.pompelup.ui.theme.AccentOrange
-import com.example.pompelup.ui.theme.PrimaryBlue
 
 @Composable
 fun FavoritesScreen(
@@ -63,8 +58,7 @@ fun FavoritesScreen(
         Text(
             text = stringResource(R.string.favorites_placeholder),
             modifier = Modifier.padding(16.dp),
-            fontSize = 26.sp,
-            fontWeight = FontWeight.Bold
+            style = MaterialTheme.typography.headlineMedium
         )
 
         when {
@@ -148,7 +142,7 @@ fun FavoritesScreen(
                     ),
                     modifier = Modifier.padding(horizontal = 16.dp),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    fontSize = 14.sp
+                    style = MaterialTheme.typography.bodyMedium
                 )
 
                 LazyColumn(
@@ -210,10 +204,6 @@ private fun FavoriteStationCard(
 
     Card(
         onClick = onClick,
-        shape = RoundedCornerShape(22.dp),
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surface
-        ),
         elevation = CardDefaults.cardElevation(
             defaultElevation = 2.dp
         )
@@ -235,8 +225,7 @@ private fun FavoriteStationCard(
                         text = station.adresse ?: stringResource(
                             R.string.map_station_default_name
                         ),
-                        fontWeight = FontWeight.SemiBold,
-                        fontSize = 16.sp
+                        style = MaterialTheme.typography.titleMedium
                     )
 
                     Text(
@@ -245,7 +234,7 @@ private fun FavoriteStationCard(
                             station.ville.orEmpty()
                         ).joinToString(" "),
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        fontSize = 14.sp
+                        style = MaterialTheme.typography.bodyMedium
                     )
                 }
 
@@ -273,16 +262,15 @@ private fun FavoriteStationCard(
                         stringResource(R.string.fuel_price_format, price)
                     else
                         stringResource(R.string.common_unavailable),
-                    fontSize = 36.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = PrimaryBlue
+                    style = MaterialTheme.typography.displaySmall,
+                    color = MaterialTheme.colorScheme.primary
                 )
 
                 if (price != null) {
                     Text(
                         text = stringResource(R.string.fuel_price_unit),
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        fontSize = 14.sp
+                        style = MaterialTheme.typography.bodyMedium
                     )
                 }
             }
@@ -306,7 +294,7 @@ private fun FavoriteStationCard(
 
                         Surface(
                             modifier = Modifier.weight(1f),
-                            shape = RoundedCornerShape(10.dp),
+                            shape = MaterialTheme.shapes.small,
                             color = MaterialTheme.colorScheme.surfaceVariant
                         ) {
 
@@ -316,7 +304,7 @@ private fun FavoriteStationCard(
 
                                 Text(
                                     text = stringResource(fuel.labelRes),
-                                    fontSize = 12.sp
+                                    style = MaterialTheme.typography.bodySmall
                                 )
 
                                 Text(
@@ -329,8 +317,7 @@ private fun FavoriteStationCard(
                                         stringResource(
                                             R.string.common_unavailable
                                         ),
-                                    fontWeight = FontWeight.Bold,
-                                    fontSize = 14.sp
+                                    style = MaterialTheme.typography.labelLarge
                                 )
                             }
                         }
@@ -366,10 +353,10 @@ fun FavoriteButton(
                 else
                     R.string.favorites_heart_empty
             ),
-            fontSize = 26.sp,
+            style = MaterialTheme.typography.headlineMedium,
             color = when {
                 !enabled -> Color.Gray
-                liked -> AccentOrange
+                liked -> MaterialTheme.colorScheme.tertiary
                 else -> MaterialTheme.colorScheme.onSurfaceVariant
             }
         )

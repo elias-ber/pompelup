@@ -7,7 +7,6 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -24,8 +23,6 @@ import com.example.pompelup.viewmodel.MapViewModel
 import com.example.pompelup.viewmodel.ProfileViewModel
 import com.example.pompelup.viewmodel.RankingViewModel
 import com.example.pompelup.viewmodel.SignInViewModel
-import com.example.pompelup.ui.theme.PrimaryBlue
-import com.example.pompelup.ui.theme.TextSecondary
 
 // Routes du NavHost
 private object Routes {
@@ -294,9 +291,7 @@ private fun TabsBar(
     onTabClick: (String) -> Unit
 ) {
 
-    NavigationBar(
-        containerColor = Color.White
-    ) {
+    NavigationBar {
 
         tabs.forEach { (route, label) ->
 
@@ -310,9 +305,9 @@ private fun TabsBar(
                 Text(
                     text = stringResource(label),
                     color = if (selected)
-                        PrimaryBlue
+                        MaterialTheme.colorScheme.primary
                     else
-                        TextSecondary,
+                        MaterialTheme.colorScheme.onSurfaceVariant,
                     fontWeight = if (selected)
                         FontWeight.Bold
                     else

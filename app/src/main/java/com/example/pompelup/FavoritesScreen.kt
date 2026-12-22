@@ -34,6 +34,7 @@ fun FavoritesScreen(
     val favoritesState by favoritesViewModel.uiState
         .collectAsStateWithLifecycle()
 
+    // Recharge le détail des stations quand l'utilisateur ou ses favoris changent
     LaunchedEffect(
         backendState.user?.id,
         backendState.likedStationIds
@@ -47,6 +48,7 @@ fun FavoritesScreen(
         )
     }
 
+    // Un favori retiré disparaît tout de suite sans attendre le rechargement
     val stations = favoritesState.stations.filter {
         it.id in backendState.likedStationIds
     }

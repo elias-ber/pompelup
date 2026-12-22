@@ -34,6 +34,10 @@ data class ProfileUiState(
         get() = !loading && currentPassword.isNotBlank() && newPassword.isNotBlank()
 }
 
+/**
+ * Gère les formulaires du profil : nom d'utilisateur, mot de passe et suppression du compte.
+ * Les requêtes sont envoyées par BackendViewModel : on observe son état pour connaître le résultat.
+ */
 class ProfileViewModel(
     private val backendState: StateFlow<BackendUiState>
 ) : ViewModel() {
@@ -79,6 +83,7 @@ class ProfileViewModel(
                 error = backend.error
             )
 
+            // Mot de passe envoyé et requête terminée
             val passwordRequestDone = updated.passwordSubmitted && !backend.loading
 
             when {

@@ -44,6 +44,7 @@ fun MapScreen(
 
     val state by mapViewModel.uiState.collectAsStateWithLifecycle()
 
+    // État de la carte
     val mapState = rememberMapState(
         baseStyle = BaseStyle.Uri(
             "https://tiles.openfreemap.org/styles/positron"
@@ -73,6 +74,7 @@ fun MapScreen(
         )
     }
 
+    // Permision du GPS (approximation ou précis)
     val permissionLauncher =
         rememberLauncherForActivityResult(
             contract =
@@ -121,6 +123,7 @@ fun MapScreen(
         }
     }
 
+    // Au premier affichage cherche la position de l'utilisateur
     LaunchedEffect(Unit) {
 
         if (state.userPosition == null &&
@@ -130,6 +133,7 @@ fun MapScreen(
         }
     }
 
+    // Recentre la carte à chaque nouvelle recherche
     LaunchedEffect(state.cameraRequest) {
 
         state.searchPosition?.let { position ->
@@ -344,7 +348,7 @@ fun MapScreen(
     }
 }
 
-// Affiche un seul message à la fois : chargement, erreur ou aucun résultat
+// Affiche un seul message à la fois (chargement, erreur ou aucun résultat)
 @Composable
 private fun MapStatus(
     state: MapUiState,

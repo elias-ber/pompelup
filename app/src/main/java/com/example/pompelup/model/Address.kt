@@ -13,6 +13,7 @@ data class AddressProperties(
     val label: String
 )
 
+// Format GeoJSON : [longitude, latitude]
 data class AddressGeometry(
     val coordinates: List<Double>
 )

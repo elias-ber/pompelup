@@ -36,9 +36,10 @@ data class MapUiState(
     val route: Route? = null,
     val routeLoading: Boolean = false,
     val routeError: Boolean = false,
+    // Compteur : il change à chaque recherche pour recentrer la carte
     val cameraRequest: Int = 0
 ) {
-    // Recherche terminée sans erreur, mais aucune station trouvée
+    // Recherche terminée sans erreur mais aucune station trouvée
     val isEmpty: Boolean
         get() = searchPosition != null &&
                 stations.isEmpty() &&
@@ -46,6 +47,10 @@ data class MapUiState(
                 !error
 }
 
+/**
+ * Gère la carte : position, stations autour, carburant choisi et itinéraire.
+ * RankingViewModel observe son état pour afficher les mêmes stations.
+ */
 class MapViewModel(
     private val stationRepository: StationRepository,
     private val routeApi: RouteApi = RouteApi.instance
@@ -63,6 +68,7 @@ class MapViewModel(
     private val _uiState = MutableStateFlow(MapUiState())
     val uiState = _uiState.asStateFlow()
 
+    // Requêtes en cours gardées pour les annuler si une nouvelle démarre
     private var stationsJob: Job? = null
     private var routeJob: Job? = null
 
@@ -112,6 +118,7 @@ class MapViewModel(
 
     private fun loadStations(position: Position) {
 
+        // Évite qu'une ancienne réponse plus lente remplace la nouvelle
         stationsJob?.cancel()
 
         _uiState.value = _uiState.value.copy(
@@ -121,6 +128,7 @@ class MapViewModel(
             error = false
         )
 
+        // Vide aussi les classements pendant le chargement
         updateRanking()
 
         stationsJob = viewModelScope.launch {
@@ -132,6 +140,7 @@ class MapViewModel(
                     radiusKm = 5
                 )
 
+                // Distance de chaque station rangée par identifiant
                 val distances = stations.associate { station ->
                     station.id to calculateDistance(position, station)
                 }
@@ -167,6 +176,7 @@ class MapViewModel(
 
         val geom = station.geom ?: return Double.POSITIVE_INFINITY
 
+        // distanceBetween écrit la distance à vol d'oiseau en mètres dans result[0]
         val result = FloatArray(1)
 
         Location.distanceBetween(
@@ -189,15 +199,18 @@ class MapViewModel(
         updateRanking()
     }
 
+    // Appelée quand les stations ou le carburant changent sans nouvelle requête.
     private fun updateRanking() {
 
         val state = _uiState.value
 
+        // Seulement les stations qui vendent ce carburant
         val availableStations = state.stations.filter {
             it.geom != null &&
                     state.selectedFuel.getPrice(it) != null
         }
 
+        // Par prix puis par distance si les prix sont égaux
         val rankedStations = availableStations.sortedWith(
             compareBy<Station> {
                 state.selectedFuel.getPrice(it)
@@ -206,6 +219,7 @@ class MapViewModel(
             }
         )
 
+        // Par distance puis par prix si les distances sont égales
         val nearestStations = availableStations.sortedWith(
             compareBy<Station> {
                 state.distances[it.id] ?: Double.POSITIVE_INFINITY
@@ -214,6 +228,8 @@ class MapViewModel(
             }
         )
 
+        // Le tiers le moins cher affiché en bleu sur la carte.
+        // Le + 2 arrondit au supérieur : 1 station donne 1, 4 stations donnent 2.
         val cheapestIds = rankedStations
             .take((rankedStations.size + 2) / 3)
             .map { it.id }
@@ -240,7 +256,7 @@ class MapViewModel(
         val start = _uiState.value.searchPosition
         val end = station.geom
 
-        // Sans point de départ ou d'arrivée, aucun itinéraire n'est possible
+        // Sans point de départ ou d'arrivée aucun itinéraire n'est possible
         if (start == null || end == null) {
 
             _uiState.value = _uiState.value.copy(
@@ -276,6 +292,7 @@ class MapViewModel(
 
                 val route = response.routes.firstOrNull()
 
+                // OSRM peut répondre sans trouver d'itinéraire
                 if (response.code == "Ok" && route != null) {
 
                     _uiState.value = _uiState.value.copy(

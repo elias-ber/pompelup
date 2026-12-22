@@ -29,6 +29,7 @@ interface AuthService {
     @POST("auth/login")
     suspend fun login(@Body body: LoginRequest): AuthResponse
 
+    // Échange le refresh token contre une nouvelle paire de jetons
     @POST("auth/refresh")
     suspend fun refresh(@Body body: RefreshTokenRequest): TokenResponse
 
@@ -126,6 +127,7 @@ class AuthRepository(
         try {
             return block("Bearer $token")
         } catch (e: HttpException) {
+            // 401 = jeton d'accès expiré. Les autres erreurs ne se règlent pas en le renouvelant.
             if (e.code() != 401) throw e
         }
 
@@ -154,6 +156,7 @@ class AuthRepository(
 
         } catch (e: HttpException) {
 
+            // Le refresh token est refusé lui aussi : il faut se reconnecter
             if (e.code() == 401) {
                 clearSession()
                 throw NotAuthenticatedException()

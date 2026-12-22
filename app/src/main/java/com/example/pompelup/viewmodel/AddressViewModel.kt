@@ -19,6 +19,10 @@ data class AddressUiState(
     val noResult: Boolean = false
 )
 
+/**
+ * Recherche d'adresse avec suggestions pendant la saisie.
+ * Partagé par la Carte et le Classement : le texte tapé est le même sur les deux pages.
+ */
 class AddressViewModel(
     private val addressApi: AddressApi = AddressApi.instance
 ) : ViewModel() {
@@ -26,10 +30,12 @@ class AddressViewModel(
     private val _uiState = MutableStateFlow(AddressUiState())
     val uiState = _uiState.asStateFlow()
 
+    // Recherche en cours gardée pour pouvoir l'annuler
     private var searchJob: Job? = null
 
     fun search(query: String) {
 
+        // Nouvelle lettre tapée la recherche précédente ne sert plus
         searchJob?.cancel()
 
         _uiState.value = AddressUiState(
@@ -44,6 +50,8 @@ class AddressViewModel(
 
         searchJob = viewModelScope.launch {
 
+            // Attend une pause dans la saisie. Si une lettre est tapée avant 350 ms,
+            // ce job est annulé et la requête n'est jamais envoyée.
             delay(350)
 
             try {

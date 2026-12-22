@@ -54,7 +54,7 @@ fun MainScreen(
 
     val navController = rememberNavController()
 
-    // Route affichée, pour colorer le bon onglet et cacher la barre sur les formulaires
+    // Route affichée pour colorer le bon onglet et cacher la barre sur les formulaires
     val currentEntry by navController.currentBackStackEntryAsState()
     val currentRoute = currentEntry?.destination?.route
 
@@ -69,7 +69,6 @@ fun MainScreen(
 
     fun openTab(route: String) {
         navController.navigate(route) {
-            // La Carte reste à la base : Retour y ramène toujours
             popUpTo(Routes.MAP) {
                 saveState = true
             }
@@ -107,7 +106,7 @@ fun MainScreen(
         }
     }
 
-    // Une fois connecté, le formulaire se ferme
+    // Une fois connecté le formulaire se ferme
     LaunchedEffect(backendState.isLoggedIn) {
         if (backendState.isLoggedIn) {
             closeAuth()
@@ -119,6 +118,7 @@ fun MainScreen(
 
     val localNetworkDenied = stringResource(R.string.auth_local_network_denied)
 
+    // Action mise en attente pendant la demande de permission
     var pendingNetworkAction by remember {
         mutableStateOf<(() -> Unit)?>(null)
     }
@@ -137,6 +137,7 @@ fun MainScreen(
         }
     }
 
+    // Exécute l'action si la permission est accordée sinon la demande d'abord
     fun withLocalNetwork(action: () -> Unit) {
 
         if (hasLocalNetworkPermission(context)) {

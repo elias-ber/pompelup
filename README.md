@@ -176,6 +176,13 @@ Nous avons utilisé l'IA pour analyser le projet et proposer du code. Voici troi
 - **Notre choix :** Navigation Compose pour tous les écrans.
 - **Pourquoi :** Navigation Compose était demandée.
 
+## Améliorations possibles
+
+- **Changement de distance :** Pouvoir changer la distance de rechrche des stations.
+- **Filtrer stations par services** : Pouvoir choisir ses stations avec filtre sur les services.
+- **Ajouter un avis sur une station (plus complexe)** : Les routes API des `reviews` sont déjà implémentées, il faudrait ajouter un screen, des composable et un viewmodel ReviewsViewModel.
+
+
 ## Slides du projets
 
 Les slides du projet se trouve dans `docs/slides.pdf`

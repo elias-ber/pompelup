@@ -14,8 +14,10 @@ enum class Fuel(
     E85(R.string.fuel_e85, "E85"),
     GPLC(R.string.fuel_gplc, "GPLc");
 
+    // Prix de ce carburant dans la station, ou null s'il est absent ou en rupture
     fun getPrice(station: Station): Double? {
 
+        // L'API renvoie les ruptures dans un seul texte, par exemple "SP95;E85;GPLc"
         val ruptures = listOfNotNull(station.ruptureTemporaire, station.ruptureDefinitive).flatMap {
             it.split(";")
         }

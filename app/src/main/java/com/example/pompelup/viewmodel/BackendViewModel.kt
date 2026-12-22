@@ -33,6 +33,10 @@ data class BackendUiState(
         get() = user != null
 }
 
+/**
+ * Source unique des données du compte : session, favoris et avis.
+ * Login, SignIn, Profile et Ranking observent son état.
+ */
 class BackendViewModel(
     private val authRepository: AuthRepository,
     private val userRepository: UserRepository,
@@ -55,7 +59,7 @@ class BackendViewModel(
     private val _uiState = MutableStateFlow(BackendUiState())
     val uiState = _uiState.asStateFlow()
 
-    // Session conservée d'un lancement précédent, à recharger avec refreshUser().
+    // Session conservée d'un lancement précédent à recharger avec refreshUser().
     // Le rechargement est lancé par l'UI une fois la permission réseau local obtenue.
     val hasSavedSession: Boolean
         get() = authRepository.isLoggedIn
@@ -118,7 +122,7 @@ class BackendViewModel(
             UpdateUserRequest(username, mail, password, currentPassword)
         )
 
-        // Le serveur ferme toutes les sessions : reconnexion avec les nouveaux identifiants
+        // Le serveur ferme toutes les sessions
         if (mail != null || password != null) {
             authRepository.login(
                 updated.mail,
@@ -215,6 +219,7 @@ class BackendViewModel(
         }
     }
 
+    // Après une connexion affiche l'utilisateur puis charge ses favoris et ses avis
     private suspend fun onLoggedIn(user: User) {
 
         _uiState.update {
@@ -232,6 +237,10 @@ class BackendViewModel(
         }
     }
 
+    /**
+     * Point de passage commun des requêtes : gère loading, error et la session expirée.
+     * Chaque action ne fournit que son propre traitement dans [block].
+     */
     private fun launchRequest(block: suspend () -> Unit) {
 
         viewModelScope.launch {
@@ -246,6 +255,7 @@ class BackendViewModel(
 
             } catch (e: CancellationException) {
 
+                // Annulation normale pas une erreur on la laisse passer
                 throw e
 
             } catch (e: NotAuthenticatedException) {
@@ -277,6 +287,7 @@ class BackendViewModel(
 
         is HttpException -> {
 
+            // Le backend décrit l'erreur en JSON. Si le corps est illisible, on affiche le code HTTP.
             val body = try {
                 response()?.errorBody()?.string()?.let {
                     Gson().fromJson(it, BackendError::class.java)

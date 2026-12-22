@@ -7,8 +7,11 @@ import retrofit2.http.GET
 import retrofit2.http.Path
 import retrofit2.http.Query
 
+// OSRM : calcul d'itinéraire en voiture
 interface RouteApi {
 
+    // coordinates : "longitude,latitude;longitude,latitude" (départ puis arrivée)
+    // overview=full : tracé complet, geojson : format lu directement par MapLibre
     @GET("route/v1/driving/{coordinates}")
     suspend fun getRoute(
         @Path("coordinates") coordinates: String,
@@ -16,6 +19,7 @@ interface RouteApi {
         @Query("geometries") geometries: String = "geojson"
     ): RouteResponse
 
+    // Une seule instance de Retrofit partagée par toute l'app
     companion object {
 
         val instance: RouteApi = Retrofit.Builder()

@@ -19,6 +19,10 @@ data class FavoritesUiState(
     val error: Boolean = false
 )
 
+/**
+ * Charge le détail (adresse, prix) des stations favorites.
+ * Les identifiants viennent de BackendViewModel et sont transmis par FavoritesScreen.
+ */
 class FavoritesViewModel(
     private val stationRepository: StationRepository
 ) : ViewModel() {
@@ -36,6 +40,7 @@ class FavoritesViewModel(
     private val _uiState = MutableStateFlow(FavoritesUiState())
     val uiState = _uiState.asStateFlow()
 
+    // Chargement en cours annulé si la liste des favoris change entre-temps
     private var favoritesJob: Job? = null
 
     fun loadFavorites(stationIds: Set<Long>) {

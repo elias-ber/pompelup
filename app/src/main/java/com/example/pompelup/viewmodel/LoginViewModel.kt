@@ -20,6 +20,10 @@ data class LoginUiState(
         get() = !loading && mail.isNotBlank() && password.isNotBlank()
 }
 
+/**
+ * Gère les champs du formulaire de connexion.
+ * La requête est envoyée par BackendViewModel : on observe son état pour loading et error.
+ */
 class LoginViewModel(
     private val backendState: StateFlow<BackendUiState>
 ) : ViewModel() {
@@ -41,7 +45,7 @@ class LoginViewModel(
         viewModelScope.launch {
             backendState.collect { backend ->
 
-                // Une fois connecté, le mot de passe ne doit pas rester en mémoire
+                // Une fois connecté le mot de passe ne doit pas rester en mémoire
                 if (backend.isLoggedIn) clearForm()
 
                 _uiState.update {

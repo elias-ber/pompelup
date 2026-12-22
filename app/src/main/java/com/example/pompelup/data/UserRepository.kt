@@ -13,13 +13,17 @@ import retrofit2.http.Header
 import retrofit2.http.PATCH
 import retrofit2.http.Path
 
+// Routes de pompelup-api liées au compte.
+// Toutes demandent le jeton d'accès dans l'en-tête Authorization.
 interface UserService {
 
+    // Utilisateur correspondant au jeton envoyé
     @GET("users/me")
     suspend fun getMe(
         @Header("Authorization") authorization: String
     ): User
 
+    // Seuls les champs non nuls sont envoyés, donc modifiés
     @PATCH("users/{id}")
     suspend fun updateUser(
         @Header("Authorization") authorization: String,

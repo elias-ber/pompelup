@@ -52,6 +52,8 @@ class RankingViewModel(
 
     init {
 
+        // Deux coroutines car collect ne se termine jamais :
+        // la seconde ne démarrerait pas si elles se suivaient
         viewModelScope.launch {
             mapState.collect { map ->
                 _uiState.update {

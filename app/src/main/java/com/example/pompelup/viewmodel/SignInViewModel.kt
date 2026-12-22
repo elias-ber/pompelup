@@ -29,6 +29,10 @@ data class SignInUiState(
                 password == confirmation
 }
 
+/**
+ * Gère les champs du formulaire d'inscription et vérifie que les mots de passe sont identiques.
+ * La requête est envoyée par BackendViewModel : on observe son état pour loading et error.
+ */
 class SignInViewModel(
     private val backendState: StateFlow<BackendUiState>
 ) : ViewModel() {

@@ -19,6 +19,7 @@ fun RouteLayer(route: Route) {
         )
     )
 
+    // Ligne blanche plus large, dessinée dessous pour faire un contour
     LineLayer(
         id = "route-border",
         source = source,
